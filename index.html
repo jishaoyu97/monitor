@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><base target="_blank">
+<title>监控台</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#0b0c0e"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="监控台"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,500;100,600;100,700;125,800;125,900&family=Noto+Sans+SC:wght@900&display=swap" rel="stylesheet">
+<style>
+/* 液态黑银底、半透明黑玻璃、白字、细银边。桃红＝还没爬，亮绿＝今天或连线中 */
+:root{color-scheme:dark;--ink:#fff;--mute:#c6cbd2;--line:#ffffff2b;--off:#ffffff2e;--hot:#ff78b0;--live:#b4ff2b;--glass:rgba(8,9,11,.72);
+--key:linear-gradient(180deg,#fff,#dfe3e7);--edge:linear-gradient(120deg,#ffffffd9,#ffffff33 32%,#ffffff80 56%,#ffffff26 78%,#ffffffb3);--dash:cubic-bezier(.16,1,.3,1);
+--num:"Archivo","PingFang SC","PingFang TC","Microsoft YaHei",sans-serif;--big:"Archivo","Noto Sans SC","PingFang SC","PingFang TC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{background:#0b0c0e}body{margin:0;color:var(--ink);font:17px/1.55 var(--num);overflow-x:clip;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:3px solid var(--live);outline-offset:3px}
+.w{max-width:1240px;margin:auto;padding-inline:max(4vw,16px)}
+h1,h2,.day h3{font-family:var(--big);font-weight:900;font-stretch:125%;letter-spacing:-.01em;margin:0}
+.bg{position:fixed;inset:0;z-index:-1;background:radial-gradient(90% 70% at 80% 12%,#363b43,#0000 70%),radial-gradient(80% 60% at 6% 96%,#2b2f36,#0000 70%),#0b0c0e}
+.bg canvas{width:100%;height:100%;display:block}.bg::after{content:"";position:absolute;inset:0 0 auto;height:190px;background:linear-gradient(rgba(6,7,8,.72) 40%,rgba(6,7,8,0))}
+.bar{padding-block:22px 14px}.bar b{font:900 30px/1.2 var(--big)}
+/* 主导航：四块玻璃，选中的是银底黑字 */
+.dock{position:sticky;top:0;z-index:6;padding-block:8px 18px;pointer-events:none}.dock nav{pointer-events:auto}
+#nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#nav button{position:relative;z-index:0;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 16px;padding:14px 20px;min-height:84px;text-align:left;border-radius:16px;border:1px solid #ffffff3d;background:rgba(14,15,18,.97);transition:border-color .25s,background .25s}
+#nav button:hover{border-color:#fff;background:rgba(38,41,47,.94)}
+#nav svg{width:34px;height:34px;grid-row:1/3;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#nav span{font:900 23px/1.2 var(--big);align-self:end}#nav small{font-size:16px;font-weight:600;color:#d5d9de;line-height:1.35;align-self:start}#nav u{text-decoration:none}
+#nav .on,#nav .on:hover{color:#0a0b0d;border-color:#fff}#nav .on small{color:#24282d}
+.rail .on::before{content:"";position:absolute;inset:-1px;z-index:-1;border-radius:inherit;background:var(--key);transform-origin:0 50%}
+.stuck .dock{background:linear-gradient(rgba(7,8,9,.97) 84%,rgba(7,8,9,0))}
+/* 小开关 */
+.sw{display:flex;flex-wrap:wrap;gap:10px 16px}
+.rail:not(#nav){display:inline-flex;gap:2px;padding:4px;border-radius:12px;border:1px solid #ffffff3d;background:rgba(0,0,0,.4)}
+.rail:not(#nav) button{position:relative;z-index:0;padding:8px 16px;min-height:44px;border-radius:8px;font-weight:600;white-space:nowrap}.rail:not(#nav) button:hover{background:#ffffff1f}.rail:not(#nav) .on,.rail:not(#nav) .on:hover{background:none;color:#0a0b0d}
+/* 玻璃板 */
+.hero,.sec>.w{background:var(--glass);border:1px solid #ffffff33;border-radius:24px;box-shadow:0 30px 60px -34px #000}
+.hero{padding:26px 34px 30px;margin-bottom:28px}.sec{padding:0 max(4vw,16px);margin-bottom:28px}.sec>.w{padding:34px;max-width:min(1160px,100%)}
+@media(min-width:1241px){.sec>.w{max-width:calc(1240px - 8vw)}}@media(min-width:1500px){.sec>.w{max-width:1120px}}
+.say{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:14px 40px;margin-top:22px}
+h1{font-size:clamp(33px,4.6vw,58px);line-height:1.15;text-wrap:balance}.solo h1{font-size:30px}
+.lead{margin:14px 0 0;font-size:18px;color:#e6e9ec;max-width:36em}
+.pct{text-align:right;line-height:1}.pct b{display:block;font:900 clamp(64px,9vw,116px)/.95 var(--big);font-stretch:125%;letter-spacing:-.04em}.pct small{font-size:17px;font-weight:600;color:#e6e9ec}
+/* 声波：一根一部剧，往上是已爬，往下是还剩 */
+.wave{margin-top:20px;position:relative;touch-action:pan-y}
+.bars{display:flex;height:180px;position:relative}.bars::before{content:"";position:absolute;left:0;right:0;top:var(--mid);height:1px;background:#ffffff80}
+.bars u{flex:1 1 0;position:relative;text-decoration:none;cursor:pointer}
+.bars u::before,.bars u::after{content:"";position:absolute;left:50%;width:min(68%,14px);transform:translateX(-50%);border-radius:9px;transition:filter .2s}
+.bars u::before{bottom:calc(100% - var(--mid) + 3px);height:var(--h);background:linear-gradient(180deg,#fff,#aab1ba);transform-origin:50% 100%}
+.bars u::after{top:calc(var(--mid) + 4px);height:var(--d);background:linear-gradient(180deg,#ff4a94,#ff78b0);transform-origin:50% 0}
+.bars .free::after{background:#838b95}
+.bars u.at::before,.bars u.at::after{filter:brightness(1.12);width:min(100%,18px)}.bars u.at{background:linear-gradient(#ffffff00,#ffffff2b 50%,#ffffff00)}
+.bars u.due i{position:absolute;left:50%;top:var(--mid);width:12px;height:12px;margin:-6px;border-radius:50%;background:var(--live);box-shadow:0 0 0 4px #0b0c0e,0 0 16px var(--live);z-index:1}
+.grow u::before,.grow u::after{animation:grow .8s calc(var(--n)*7ms) var(--dash) backwards}@keyframes grow{from{height:0;opacity:0}}
+.side{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 24px;margin-top:12px}.side span{font-size:15px;color:var(--mute)}
+.tip{margin:0;font-size:18px;font-weight:600;min-height:1.55em;flex:1 1 380px}
+/* 四种状态 */
+.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 28px;margin-top:18px;border-top:1px solid var(--line);align-items:start}
+.keys button{text-align:left;padding:14px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 14px;align-items:center}.keys small{grid-column:1/3}.keys button:hover span{text-decoration:underline;text-underline-offset:5px}
+.keys span{display:flex;align-items:center;gap:10px;font-weight:600}.keys span i{flex:none;width:8px;height:24px;border-radius:4px;background:var(--c)}
+.keys strong{font:900 34px/1.2 var(--big);font-stretch:125%}.keys strong em,.left em{font:600 17px/1 var(--num);margin-left:5px}.keys small{font-size:15px;color:var(--mute)}
+form{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}form input{flex:0 1 340px}
+.go,.more{background:var(--key);color:#0a0b0d;font-weight:700;border-radius:12px;padding:11px 28px;min-height:48px}.more{display:block;margin:28px auto 0}.go:hover,.more:hover{background:#fff}
+h2{font-size:34px;line-height:1.2}.head{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;margin-bottom:20px}.head p{margin:0;color:var(--mute);flex:1 1 320px}
+.led{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--live);box-shadow:0 0 0 3px #b4ff2b33;margin:0 9px 0 4px}.led.bad{background:#ff5c9e;box-shadow:0 0 0 3px #ff5c9e33}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border:1px solid #ffffff59;border-radius:12px;padding:8px 15px;min-height:44px;font-weight:600;background:rgba(0,0,0,.35);transition:border-color .2s}
+.chips button:hover{border-color:#fff}.chips .on{background:var(--key);border-color:#fff;color:#0a0b0d}
+input[type=search],input[type=password],select{border:1px solid #ffffff73;border-radius:12px;background:rgba(0,0,0,.5);color:#fff;padding:9px 15px;min-height:46px;font-size:17px}input::placeholder{color:#c0c6cd;opacity:1}option{background:#15171a}
+#q{flex:1 1 200px;max-width:320px}
+/* 今日要交：同样的玻璃，加亮银边 */
+.now>.w{background:rgba(4,5,6,.84);border-color:#ffffffa6;box-shadow:0 0 0 1px #ffffff26,0 30px 70px -30px #000}
+.row{display:grid;grid-template-columns:66px minmax(0,1.5fr) minmax(120px,.6fr) minmax(190px,1fr) 104px;gap:6px 24px;align-items:center;padding:20px 0;border-top:1px solid var(--line)}
+.row>b{position:relative;z-index:0;width:62px;padding:8px 0 9px;text-align:center;font:800 21px/1 var(--big);font-stretch:125%;letter-spacing:-.02em}
+.row>b::before{content:"";position:absolute;inset:0 4px;z-index:-1;transform:skewX(-14deg);background:rgba(0,0,0,.5);border:1.5px solid #ffffffb3}
+.row h3{font-size:22px;line-height:1.35;margin:0 0 2px;font-weight:700;overflow-wrap:anywhere}.row small,td small{font-size:15px;color:var(--mute)}.heat{font-weight:600}.heat small{font-weight:400}
+.lv{display:inline-block;border-radius:5px;padding:0 8px;margin-right:9px;font-weight:700;color:#fff}.lv.高{background:#d40e60}.lv.中{background:#fff;color:#0a0b0d}.lv.低{color:#dfe2e6;box-shadow:inset 0 0 0 1.5px #aab0b8}
+.left{text-align:right;line-height:1.15}.left small{display:block}.left strong{font:800 40px/1.1 var(--big);font-stretch:125%;color:var(--hot);white-space:nowrap}.left .next{font-size:19px;font-weight:700}
+.seg{display:flex;gap:4px;height:18px;margin:0 0 7px}.seg i{flex:0 1 22px;border-radius:4px;background:var(--off)}.seg .f{background:#fff}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse}th{text-align:left;font-weight:600;font-size:15px;color:var(--mute);padding:8px 18px 12px 0;border-bottom:1px solid #ffffff8c;white-space:nowrap}
+td{padding:14px 18px 14px 0;border-bottom:1px solid var(--line);white-space:nowrap}td.n{font-weight:700;font-size:19px;white-space:normal;overflow-wrap:anywhere;min-width:190px}td .seg{min-width:130px}
+.r{color:var(--hot);font-weight:700}a{color:inherit;text-underline-offset:4px}.note{color:var(--mute);margin:18px 0 0}.empty{padding:36px 0;margin:0;color:var(--mute)}.day{margin:0 0 34px}.day h3{font-size:24px;margin:0 0 4px}
+.load{max-width:420px;margin-top:20px}.load i{animation:run 1.4s infinite}@keyframes run{0%,60%{background:var(--off)}20%{background:#fff}}
+/* 换内容时轻轻浮上来 */
+.in .head,.in .row,.in tbody tr{animation:rise .5s calc(var(--n,0)*30ms) var(--dash) backwards}@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+/* 声波独立成一块 */.over .head{margin-bottom:4px}.over .wave{margin-top:0}
+@media(max-width:1040px){#nav button{padding:12px 13px;gap:0 11px}#nav svg{width:27px;height:27px}#nav span{font-size:19px}#nav small{font-size:15px}.hero{padding:22px 24px 26px}.sec>.w{padding:26px 24px}.row{grid-template-columns:62px minmax(0,1.5fr) 110px minmax(130px,.8fr) 92px;gap:6px 18px}.row>b{width:58px;font-size:19px}}
+@media(max-width:760px){.bar{padding-block:14px 8px}.bar b{font-size:24px}.dock{padding-block:4px 12px}.dock>.w,.top>.w{padding-inline:12px}#nav{gap:6px}#nav button{display:flex;flex-direction:column;justify-content:center;gap:3px;padding:8px 0;min-height:80px;text-align:center;border-radius:13px}#nav svg{width:24px;height:24px}#nav span{font-size:16px;align-self:center;white-space:nowrap}#nav small{font-size:14px;align-self:center;white-space:nowrap}#nav u{display:none}
+.hero{padding:16px 16px 20px;border-radius:18px;margin-bottom:16px}.sw .rail button{padding-inline:13px}.say{margin-top:20px;grid-template-columns:1fr;gap:10px}.lead{font-size:17px}.pct{display:flex;align-items:flex-end;gap:12px;text-align:left}.pct b{font-size:58px}
+.wave{margin-top:18px}.bars{height:170px}.tip{font-size:17px;min-height:3.1em;flex-basis:100%}.keys{margin-top:14px;gap:0 10px}.keys button{padding-top:12px;display:block}.keys strong{display:block}.keys span{font-size:15px;gap:6px;white-space:nowrap}.keys span i{width:5px;height:16px}.keys strong{font-size:26px}.keys strong em{font-size:14px;margin-left:3px}.keys small{display:none}
+.sec{padding:0 12px;margin-bottom:16px}.sec>.w{padding:22px 16px;border-radius:18px}h2{font-size:28px}
+.row{grid-template-columns:46px minmax(0,1fr) auto;gap:8px 12px}.row>b{width:44px;font-size:15px;padding:5px 0 6px;align-self:start;margin-top:2px}.row h3{font-size:20px}.row .heat{grid-column:2/4;order:4}.heat br{display:none}.heat small{margin-left:10px}.row .crawl{grid-column:2/4;order:5}.left strong{font-size:32px}
+thead{display:none}tr{display:grid;padding-block:14px;border-bottom:1px solid var(--line)}td{display:flow-root;border:0;padding:3px 0 3px 6em;white-space:normal}td::before{content:attr(data-l);float:left;margin-left:-6em;color:var(--mute);font-size:15px}td.n{padding-left:0}td.n::before{display:none}td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="bg" aria-hidden="true"></div>
+<header class="w bar"><b>爬片监控台</b></header>
+<div class="dock"><div class="w"><nav id="nav" class="rail" aria-label="主要页面"></nav></div></div>
+<div class="top"><div class="w"><section class="hero" id="hero"></section></div></div>
+<main id="main"></main>
+<script>{
+const API = "https://script.google.com/macros/s/AKfycbwC96qkRAZQz28Juvj-KyHSpZOCg_fh0l_6AwWx_mJG5HTBJ62alMSKA0xlsBCzHKt5/exec";
+const ask = async (url, opt) => { let r; try { r = await fetch(url, {credentials:'omit', redirect:'follow', cache:'no-store', ...opt}); } catch (e) { throw new Error('连不上监控台，请检查网络后重新载入'); } if (!r.ok) throw new Error('监控台暂时没有回应（' + r.status + '）'); try { return await r.json(); } catch (e) { throw new Error('监控台回应的格式不对，请稍后再试'); } };
+const REMOTE = { getTracking: async k => { const d = await ask(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({action:'view', key:k})}); if (!d.ok) throw new Error(d.error || '读取失败'); return d.data; }, getData: p => ask(API + '?format=json&platform=' + encodeURIComponent(p)) };
+const KEY0 = (location.hash.match(/[#&]k=([\w-]+)/) || [])[1] || '';   // 可用 #k=密钥 开启；# 后面不会送到任何服务器，开启后立刻从网址列拿掉
+if (KEY0) history.replaceState(null, '', location.pathname);
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const num = v => (Number(v) || 0).toLocaleString('en-US');
+const PF = {huangdou:'黄豆', huangguo:'黃果AI'};
+const VIEWS = [['todo','先爬什么'],['all','全部剧集'],['log','每日进展'],['site','网站更新']];
+const STATE = {full:'已爬齐', part:'有缺集', none:'还没爬', free:'没登记'};
+const KIND = {pick:'片单', short:'短剧', ani:'漫剧', both:'全部'};
+const TYPE = {'集數增加':'集数增加','集數減少':'集数减少','完結':'完结','原創標記':'原创标记'};
+// 片名疑似涉及未成年的，不列入优先爬片
+const MINOR = /萝莉|蘿莉|loli|正太|shota|幼女|幼童|幼齿|幼齒|女童|男童|儿童|兒童|小孩|未成年|小学|小學|初中|国中|國中|中学|中學|高中|高[一二三]|初[一二三]/i;
+const nk = s => String(s || '').toLowerCase().replace(/[\s《》「」“”"'‘’·•,，.。!！?？:：;；~～\-—_、()（）【】\[\]*]/g, '');
+const S = {view:'todo', kind:'pick', pf:'all', lv:'all', st:'todo', sort:'heat', type:'集數增加', q:'', n:30};
+const GLYPH = {todo:'M18 5v17M11 15l7 7 7-7M5 25v6h26v-6', all:'M5 5h11v11H5zM20 5h11v11H20zM5 20h11v11H5zM20 20h11v11H20z', log:'M5 31h26M9 31V20M18 31V13M27 31V5', site:'M30 14A13 13 0 0 0 7 11M6 5v7h7M6 22a13 13 0 0 0 23 3M30 31v-7h-7'};
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+// 背景：缓慢流动的液态黑银。低解析度、每秒约 30 帧，画面看不到时暂停；不支援就用 CSS 渐层
+const liquid = (() => {
+  const c = document.createElement('canvas'), g = c.getContext('webgl', {alpha:false, antialias:false, depth:false, powerPreference:'low-power'});
+  if (!g) return null;
+  const F = `precision highp float;uniform vec2 R;uniform float T;
+float n2(vec2 p){return sin(p.x)*cos(p.y);}
+float H(vec2 p){float t=T;vec2 q=p+vec2(n2(p*.9+vec2(t*.11,-t*.07)),n2(p.yx*1.1+vec2(-t*.08,t*.10)))*.95;q+=vec2(n2(q*1.3+vec2(4.1,t*.09)),n2(q.yx*1.2+vec2(t*.06,7.3)))*.75;return .5+.5*sin(q.x*1.5+q.y*2.1+n2(q*1.4)*1.3);}
+void main(){vec2 p=(gl_FragCoord.xy-.5*R)/min(R.x,R.y)*2.1;float e=.012;float h=H(p);vec3 n=normalize(vec3(H(p-vec2(e,0.))-H(p+vec2(e,0.)),H(p-vec2(0.,e))-H(p+vec2(0.,e)),e*3.2));
+ float v=n.y*.8+n.x*.55;float k=.05+.13*smoothstep(-.8,.5,v)+.62*pow(smoothstep(.30,.92,v),2.2)+.26*pow(smoothstep(.40,.96,-v),2.6)-.05*smoothstep(.25,0.,abs(v-.18));k*=.72+.42*h;
+ gl_FragColor=vec4(vec3(k)*vec3(.95,.98,1.06),1.);}`;
+  const mk = (t, s) => { const x = g.createShader(t); g.shaderSource(x, s); g.compileShader(x); return x; }, p = g.createProgram();
+  g.attachShader(p, mk(g.VERTEX_SHADER, 'attribute vec2 v;void main(){gl_Position=vec4(v,0.,1.);}')); g.attachShader(p, mk(g.FRAGMENT_SHADER, F)); g.linkProgram(p);
+  if (!g.getProgramParameter(p, g.LINK_STATUS)) return null;
+  g.useProgram(p); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
+  const a = g.getAttribLocation(p, 'v'), uR = g.getUniformLocation(p, 'R'), uT = g.getUniformLocation(p, 'T'); g.enableVertexAttribArray(a); g.vertexAttribPointer(a, 2, g.FLOAT, false, 0, 0);
+  const L = {c, frames:0, q:.6}; let last = 0, slow = 33;
+  L.paint = t => { const w = Math.round(innerWidth * L.q), h = Math.round(innerHeight * L.q); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; g.viewport(0, 0, w, h); } g.uniform2f(uR, w, h); g.uniform1f(uT, 40 + t / 2300 % 3600); g.drawArrays(g.TRIANGLES, 0, 3); L.frames++; };
+  L.loop = t => { requestAnimationFrame(L.loop); if (document.hidden) { last = 0; return; } const d = t - last; if (d < 31) return; if (last) { slow = slow * .9 + Math.min(d, 200) * .1; if (slow > 48 && L.q > .25) { L.q *= .75; slow = 33; } } last = t; L.paint(t); };
+  c.addEventListener('webglcontextlost', () => c.remove());
+  return L;
+})();
+let panel = '', tip = '', booted = false, seen = '', raf = 0, key = KEY0, rows = null, raw = null, err = '', site = {}, map = {};
+const store = { get(){ try { return localStorage.getItem('wb_key') || ''; } catch(e) { return ''; } }, set(v){ try { localStorage.setItem('wb_key', v); } catch(e) {} } };
+
+function prepare(d) {
+  raw = d; map = {};
+  const out = [];
+  d.rows.concat(d.untracked).forEach(r => {
+    r.kind = /漫/.test(r.sheet || '') ? 'ani' : 'short';
+    const id = r.kind + r.platform + '|' + nk(r.name), old = map[id];
+    r.off = r.status === '监控中找不到';   // 网站监控没涵盖，或剧名写法不同：集数以爬片表的「可爬集数」为准
+    r.st = r.stage === '未登记' ? 'free' : r.status === '已下架' ? 'gone' : !r.done ? 'none' : r.gap > 0 ? 'part' : 'full';
+    if (old) { if (r.done > old.done) { Object.assign(old, r); } return; }   // 两张爬片表重复登记的，取爬得多的那笔
+    map[id] = r; out.push(r);
+  });
+  rows = out;
+}
+const inKind = r => S.kind === 'pick' ? !!r.pick : S.kind === 'both' || r.kind === S.kind, inPf = r => S.pf === 'all' || r.platform === S.pf;
+const mine = () => rows.filter(r => inKind(r) && inPf(r));
+const hit = r => !S.q || nk(r.name).includes(nk(S.q));
+const sum = (a, f) => a.reduce((t, r) => t + (f(r) || 0), 0);
+const top = r => Math.max(1, Math.ceil(100 - r.pct));
+const isPick = () => S.kind === 'pick';
+const lvOf = r => isPick() ? (r.gap > 0 && r.st !== 'gone' ? r.pick.level : '') : r.level;
+const md = d => d ? d.slice(5).replace('-', '/') : '';
+const batches = () => [...new Set(rows.filter(r => r.pick && r.pick.due).map(r => r.pick.due))].sort().reverse();
+const nowDay = () => batches()[0] || '';   // 最近一批片单；当天 TG 群有发就以 TG 为准
+const isNow = r => r.pick && r.pick.due && r.pick.due === nowDay() && !MINOR.test(r.name);
+const over = r => isPick() && r.pick.over && !r.gap;   // 要交之后，同事在 TG 回报已上传媒资库
+const sentNote = r => { const s = isPick() && r.pick.sent; return s ? '<br>TG 回报：' + md(s.date) + (s.type === '媒资库' ? ' 已上传媒资库' : ' 已做 APP 版') + (s.no ? '（编号 ' + esc(s.no) + '）' : '') : ''; };
+const front = () => S.view === 'todo' && isPick() && mine().some(r => r.st !== 'gone' && isNow(r));   // 有今日要交时，它排在声波前面
+const pfName = r => PF[r.platform] || '平台未写明';
+// TG 机器人停了才提醒，平常只写最后读取时间
+const tgNote = () => !raw.tg || !raw.tg.on ? '' : raw.tg.stale ? '<br><i class="led bad"></i>TG 群已经一阵子没读到（最后 ' + esc(raw.tg.at || '从未成功') + (raw.tg.error ? '，' + esc(raw.tg.error) : '') + '），今日片单可能不是最新。' : '<br><i class="led"></i>TG 群连线中，最后读取 ' + esc(raw.tg.at.slice(11)) + '。';
+const score = r => isPick() ? r.pick.hot : r.hot || 0;
+const when = r => r.pick.tg ? md(r.pick.due) + ' 要交' : r.pick.day ? md(r.pick.day) + ' 进片单' : '';
+const heat = r => isPick() ? (r.pick.only && !r.pick.hot ? '' : '热度 ' + esc(r.pick.hot) + '<br>') + '<small>' + when(r) + '</small>' : (r.hot ? '竞品热度 ' + esc(r.hot) + '<br>' : '') + (r.pct ? '<small>站内前 ' + top(r) + '%</small>' : '');
+const link = r => r.row ? '<a href="' + esc(raw.url + '?gid=' + r.gid + '#gid=' + r.gid + '&range=B' + r.row) + '">在爬片表看</a>' : '';
+const prog = r => { if (!r.need) return ''; const n = Math.max(1, Math.min(24, r.need)), f = r.need <= 24 ? Math.min(r.done, r.need) : r.done >= r.need ? n : Math.min(n - 1, Math.ceil(r.done / r.need * n)); return '<span class="seg" role="img" aria-label="已爬 ' + r.done + '，共 ' + r.need + ' 集">' + Array.from({length:n}, (_, i) => '<i' + (i < f ? ' class="f"' : '') + ' style="--k:' + i + '"></i>').join('') + '</span>'; };
+// 声波：一根一部剧，照热度由左到右；往上是已爬集数，往下是还剩集数。部数太多时一根代表好几部
+const COLOR = {full:'#ffffff', part:'linear-gradient(#ffffff 48%,#ff4a94 0)', none:'#ff4a94', free:'#838b95'};
+function wave(c, grow) {
+  const all = Object.keys(c).flatMap(k => c[k].map(r => [r, k])).sort((a, b) => score(b[0]) - score(a[0]) || b[0].pct - a[0].pct), unit = Math.max(1, Math.ceil(all.length / 120)), bars = [];
+  for (let i = 0; i < all.length; i += unit) { const g = all.slice(i, i + unit); bars.push({r:g[0][0], k:g[0][1], up:sum(g, x => x[0].done), dn:sum(g, x => x[0].gap)}); }
+  const cap = f => { const v = bars.map(f).sort((a, b) => a - b); return Math.max(1, v[Math.floor((v.length - 1) * .97)] || 1); }, U = cap(b => b.up), D = cap(b => b.dn), mid = Math.min(72, Math.max(34, U / (U + D) * 100));
+  const len = (v, m, room) => v ? 'max(4px,' + (Math.min(1, v / m) * (room - 4)).toFixed(1) + '%)' : '0px';
+  tip = unit > 1 ? '一根约代表 ' + unit + ' 部剧。' : '点一根，看是哪部剧。' + (isPick() && bars.some(b => isNow(b.r)) ? '亮绿点是' + (nowDay() === raw.today ? '今天要交的。' : '最近一批。') : '');
+  return '<div class="wave"><div class="bars' + (grow ? ' grow' : '') + '" role="img" style="--mid:' + mid.toFixed(1) + '%" aria-label="' + Object.keys(c).map(k => STATE[k] + ' ' + c[k].length + ' 部').join('，') + '">'
+    + bars.map((b, i) => '<u class="' + (unit === 1 ? b.k : '') + (unit === 1 && isPick() && isNow(b.r) ? ' due' : '') + '" style="--n:' + i + ';--h:' + len(b.up, U, mid) + ';--d:' + len(b.dn, D, 100 - mid) + '" data-t="' + esc(unit > 1 ? '这 ' + unit + ' 部：已爬 ' + num(b.up) + ' 集，还剩 ' + num(b.dn) + ' 集' : b.r.name + '：' + (b.r.st === 'free' ? '没登记，' : '') + '已爬 ' + b.r.done + ' / ' + b.r.need + ' 集' + (b.r.gap ? '，还剩 ' + b.r.gap + ' 集' : '')) + '">' + (unit === 1 && isPick() && isNow(b.r) ? '<i></i>' : '') + '</u>').join('')
+    + '</div><div class="side"><p class="tip" id="tip" aria-live="polite">' + tip + '</p><span>线上方＝已爬，线下方＝还剩，左边较热门</span></div></div>';
+}
+const chips = (opts, cur, k) => '<div class="chips">' + opts.map(o => '<button type="button" data-' + k + '="' + esc(o[0]) + '" class="' + (o[0] === cur ? 'on' : '') + '">' + esc(o[1]) + '</button>').join('') + '</div>';
+const more = n => n > S.n ? '<button type="button" class="more" id="more">再看 ' + Math.min(50, n - S.n) + ' 部（还有 ' + num(n - S.n) + '）</button>' : '';
+const search = () => '<input type="search" id="q" placeholder="搜索剧名" aria-label="搜索剧名" value="' + esc(S.q) + '">';
+const kinds = () => '<div class="rail">' + Object.entries(KIND).map(o => '<button type="button" data-kind="' + o[0] + '" class="' + (o[0] === S.kind ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div>';
+const plat = cur => '<div class="rail">' + [['all','全部']].concat(Object.entries(PF)).map(o => '<button type="button" data-pf="' + o[0] + '" class="' + (o[0] === cur ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div>';
+
+function hero() {
+  const pk = rows ? rows.filter(isNow) : [], tg = sum(pk, r => r.gap), day = rows ? sum(raw.log.filter(r => r['時間'].slice(0, 10) === raw.today), r => Math.max(0, (Number(r['新已爬']) || 0) - (Number(r['原已爬']) || 0))) : 0, today = rows ? raw.today : '';
+  const fresh2 = Object.values(site).filter(x => x && x.changes).flatMap(x => x.changes).filter(r => today && r['時間'].slice(0, 10) === today).length;
+  const hint = {todo: !rows ? '今天要交的' : tg ? '<u>' + (nowDay() === raw.today ? '今日' : md(nowDay()) + ' ') + '</u>还剩 ' + num(tg) + ' 集' : pk.length ? '<u>' + (nowDay() === raw.today ? '今日' : md(nowDay()) + ' ') + '</u>都爬齐了' : '按热度排', all: !rows ? '每部爬到哪' : num(mine().filter(r => r.st === 'part' || r.st === 'none' || (isPick() && r.st === 'free')).length) + ' 部<u>没爬齐</u>', log: !rows ? '每天爬多少' : '<u>今天</u>新爬 ' + num(day) + ' 集', site: fresh2 ? '<u>今天</u>' + num(fresh2) + ' 笔<u>更新</u>' : '<u>两个网站的</u>新集数'};
+  $('#nav').innerHTML = VIEWS.map(v => '<button type="button" data-view="' + v[0] + '"' + (S.view === v[0] ? ' class="on" aria-current="page"' : '') + '><svg viewBox="0 0 36 36" aria-hidden="true"><path d="' + GLYPH[v[0]] + '"/></svg><span>' + v[1] + '</span><small>' + hint[v[0]] + '</small></button>').join('');
+  const mini = S.view === 'log' || S.view === 'site', say = (t, d) => { $('#hero').className = 'hero' + (d === undefined ? ' solo' : ''); $('#hero').innerHTML = t + (d || ''); };
+  if (!key || err === 'key') {
+    say('<h1>输入密钥，看爬片进度</h1><p class="lead">这里是内部资料。贴上密钥后，这台手机或电脑会记住，下次不用再输入。</p><form id="kf"><input type="password" id="k" placeholder="贴上查看密钥" aria-label="查看密钥" autocomplete="off"><button class="go">打开</button></form>' + (err === 'key' ? '<p class="r">密钥不对，请再贴一次。</p>' : ''));
+    return;
+  }
+  if (!rows) return say(err ? '<h1>暂时读不到爬片表</h1><p class="lead">' + esc(err) + '</p>' : '<h1>正在读取爬片表</h1><p class="lead">约需 10 秒</p><div class="seg load">' + Array.from({length:16}, (_, i) => '<i style="animation-delay:' + i * 60 + 'ms"></i>').join('') + '</div>');
+  const a = mine(), g = k => a.filter(r => r.st === k), c = {full:g('full'), part:g('part'), none:g('none'), free:g('free')};
+  const reg = c.full.concat(c.part, c.none, isPick() ? c.free : []), left = sum(reg, r => r.gap), done = sum(reg, r => Math.min(r.done, r.need)), need = sum(reg, r => r.need);
+  const sub = {full:num(sum(c.full, r => r.need)) + ' 集', part:'剩 ' + num(sum(c.part, r => r.gap)) + ' 集', none:'共 ' + num(sum(c.none, r => r.need)) + ' 集', free:isPick() ? '共 ' + num(sum(c.free, r => r.need)) + ' 集，要先登记' : '网站有，爬片表没有'};
+  const ani = sum(rows.filter(r => r.kind === 'ani' && inPf(r) && r.st !== 'gone'), r => r.gap);
+  const td = a.filter(isNow), tl = sum(td, r => r.gap), fresh = nowDay() === raw.today;
+  const h1 = !isPick() ? (S.kind === 'both' ? '' : KIND[S.kind]) + '还剩 ' + num(left) + ' 集没爬'
+    : !td.length ? '片单还剩 ' + num(left) + ' 集没爬' : (fresh ? '今日' : md(nowDay())) + '片单 ' + td.length + ' 部，' + (tl ? '还剩 ' + num(tl) + ' 集没爬' : '都爬齐了');
+  const pct = need ? Math.floor(done / need * 100) : 0;
+  say('<div class="sw">' + kinds() + plat(S.pf) + '</div><div class="say"><div><h1>' + h1 + '</h1><p class="lead">' + (isPick() ? (fresh ? '' : '今天的片单还没更新，先显示最近一批。<br>') + '整份片单还剩 ' + num(left) + ' 集，' : '') + (isPick() ? '片单' : '爬片表登记的') + ' ' + num(reg.length) + ' 部里，' + num(reg.length - c.full.length) + ' 部还没爬齐。' + (S.kind === 'short' && ani ? '<br>漫剧另外还剩 ' + num(ani) + ' 集，不算在这里。' : S.kind === 'ani' ? '<br>网站监控没有涵盖漫剧，集数以爬片表的「可爬集数」为准。' : '') + '</p></div>' + (mini ? '' : '<div class="pct"><b id="pct">' + pct + '%</b><small>' + (isPick() ? '片单' : '') + '已爬 ' + num(done) + ' / ' + num(need) + ' 集</small></div>') + '</div>',
+    mini ? undefined : (panel = wave(c, !booted && !calm) + '<div class="keys">' + Object.keys(c).map(k => '<button type="button" data-go="' + k + '"><span><i style="--c:' + COLOR[k] + '"></i>' + STATE[k] + '</span><strong>' + num(c[k].length) + '<em>部</em></strong><small>' + sub[k] + '</small></button>').join('') + '</div>', front() ? '' : panel));
+  if (!booted && !mini && !calm) { const t0 = performance.now(), p = $('#pct'), to = pct, tick = t => { const k = Math.min(1, (t - t0) / 1100); if (p.isConnected) p.textContent = Math.round(to * (1 - (1 - k) ** 4)) + '%'; if (k < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
+  booted = true;
+}
+
+// 一行剧：今日要交与持续制作共用
+const line = (r, i) => '<article class="row"><b>' + (i + 1) + '</b><div><h3>' + esc(r.name) + '</h3><small>' + (lvOf(r) ? '<span class="lv ' + lvOf(r) + '">' + lvOf(r) + '</span>' : '') + pfName(r) + '，' + (r.st === 'free' ? '爬片表还没登记' : r.st === 'none' ? '登记了，还没爬' : r.st === 'part' ? '有新集没爬' : r.st === 'gone' ? '来源已下架' : '已爬齐') + (r.row ? '，' + link(r) : '') + (isPick() && r.pick.only ? '，TG 有，片单表还没有' : '') + sentNote(r) + (isPick() && r.pick.note && r.gap ? '<br>同事备注：' + esc(r.pick.note) : '') + '</small></div><div class="heat">' + heat(r) + '</div><div class="crawl">' + prog(r) + '<small>已爬 ' + r.done + ' / ' + r.need + ' 集</small></div><div class="left">' + (r.gap ? '<small>还剩</small><strong>' + r.gap + '<em>集</em></strong>' : over(r) && r.stage !== '完成' ? '<small>媒资库</small><b class="next">已上传</b>' : '<small>' + (r.stage === '完成' ? '' : '下一步') + '</small><b class="next">' + esc(r.stage === '完成' ? '已完成' : r.stage === '未登记' ? '先登记' : r.stage.replace(/^待/, '')) + '</b>') + '</div></article>';
+
+function todo() {
+  if (isPick()) return picks();
+  const L = '高中低', all = mine().filter(lvOf), skip = all.filter(r => MINOR.test(r.name)).length, a = all.filter(r => !MINOR.test(r.name)), cnt = x => a.filter(r => lvOf(r) === x).length;
+  const list = a.filter(r => (S.lv === 'all' || lvOf(r) === S.lv) && hit(r)).sort((x, y) => L.indexOf(lvOf(x)) - L.indexOf(lvOf(y)) || score(y) - score(x) || y.pct - x.pct);
+  return '<div class="head"><h2>先爬这些</h2><p>' + (isPick() ? '片单里还没爬齐的，热度分高的排最前。' : '最近 ' + raw.hotDays + ' 天竞品热度高的排最前，再看站内热度。') + '</p></div><div class="head">' + chips([['all','全部 ' + num(a.length)]].concat([...L].map(x => [x, x + '优先 ' + num(cnt(x))])), S.lv, 'lv') + search() + '</div>'
+    + (list.slice(0, S.n).map(line).join('') || '<p class="empty">' + (S.kind === 'ani' ? '漫剧没有热度资料，没办法排优先。请到「全部剧集」看哪些还没爬。' : '没有符合的剧。') + '</p>')
+    + more(list.length) + (skip ? '<p class="note">另有 ' + skip + ' 部片名疑似涉及未成年，没有列入。</p>' : '');
+}
+
+function picks() {
+  const L = '高中低', a = mine().filter(r => r.st !== 'gone'), now = a.filter(isNow).sort((x, y) => (y.gap > 0) - (x.gap > 0) || over(x) - over(y) || score(y) - score(x));
+  const rest = a.filter(r => !isNow(r)), bad = r => MINOR.test(r.name), open = rest.filter(r => r.gap > 0 && !bad(r)), make = rest.filter(r => !r.gap && r.st === 'full' && r.stage !== '完成' && !bad(r)), prev = batches()[1], late = rest.filter(r => r.pick.due && r.pick.due < nowDay() && !(r.pick.sent && r.pick.sent.date >= r.pick.due) && r.stage !== '完成' && !bad(r));
+  const pick = {all:open, make, late, prev:rest.filter(r => prev && r.pick.due === prev)}[S.lv] || open.filter(r => lvOf(r) === S.lv);
+  const list = pick.filter(hit).sort((x, y) => (S.lv === 'prev' ? (y.gap > 0) - (x.gap > 0) : S.lv === 'make' ? over(x) - over(y) : S.lv === 'late' ? (x.pick.due < y.pick.due ? 1 : x.pick.due > y.pick.due ? -1 : 0) : 0) || score(y) - score(x)), skip = rest.filter(r => bad(r) && (r.gap > 0 || r.pick.due === nowDay())).length, n = k => num(open.filter(r => lvOf(r) === k).length);
+  return (now.length ? '<section class="sec now"><div class="w"><div class="head"><h2>' + (nowDay() === raw.today ? '今日要交' : '最近一批') + '</h2><p>' + md(nowDay()) + (now.some(r => r.pick.tg) ? ' TG 群片单的 ' : ' 进片单的 ') + now.length + ' 部，' + now.filter(r => !r.gap && r.st === 'full').length + ' 部已爬齐' + (raw.tg && raw.tg.on ? '，' + now.filter(over).length + ' 部已回报上传媒资库' : '') + '。' + tgNote() + '</p></div>' + now.map(line).join('') + '</div></section>' : '')
+    + (front() ? '<section class="sec over"><div class="w"><div class="head"><h2>整份片单</h2></div>' + panel + '</div></section>' : '') + '<section class="sec"><div class="w"><div class="head"><h2>持续制作</h2><p>之前进片单的剧，热度分高的排最前。</p></div><div class="head">' + chips([['all','没爬齐 ' + num(open.length)], ['高','高优先 ' + n('高')], ['中','中优先 ' + n('中')], ['低','低优先 ' + n('低')]].concat(prev ? [['prev','前一批 ' + md(prev)]] : [], raw.tg && raw.tg.on && late.length ? [['late','要交过、没回报 ' + num(late.length)]] : [], [['make','爬齐了，待制作 ' + num(make.length)]]), S.lv, 'lv') + search() + '</div>'
+    + (list.slice(0, S.n).map(line).join('') || '<p class="empty">没有符合的剧。</p>') + more(list.length) + (skip ? '<p class="note">另有 ' + skip + ' 部片名疑似涉及未成年，没有列入。</p>' : '') + '</div></section>';
+}
+
+function table(head, body) { return '<div class="scroll"><table><thead><tr>' + head.map(h => '<th>' + h + '</th>').join('') + '</tr></thead><tbody>' + body.map(r => '<tr>' + r.map((c, i) => '<td' + (i ? ' data-l="' + head[i] + '"' : ' class="n"') + '>' + c + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>'; }
+
+function every() {
+  const a = mine(), is = {todo:r => r.st === 'part' || r.st === 'none' || (isPick() && r.st === 'free'), off:r => r.off}, f = k => is[k] || (r => r.st === k), n = k => num(a.filter(f(k)).length);
+  const by = {heat:(x, y) => score(y) - score(x) || y.pct - x.pct, left:(x, y) => y.gap - x.gap, name:(x, y) => x.name.localeCompare(y.name, 'zh')}[S.sort];
+  const list = a.filter(f(S.st)).filter(hit).sort(by);
+  return '<div class="head"><h2>全部剧集</h2></div><div class="head">' + chips([['todo','没爬齐 ' + n('todo')],['none','还没爬 ' + n('none')],['part','有缺集 ' + n('part')],['full','已爬齐 ' + n('full')],['free','没登记 ' + n('free')],['gone','来源已下架 ' + n('gone')]].concat(S.kind === 'ani' ? [] : [['off','对不上网站 ' + n('off')]]), S.st, 'st') + search()
+    + '<select id="sort" aria-label="排序">' + [['heat','热度高的在前'],['left','剩最多的在前'],['name','按剧名']].map(o => '<option value="' + o[0] + '"' + (o[0] === S.sort ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></div>'
+    + (list.length ? table(['剧名','平台','爬了多少','还剩','热度','后续进度','爬片表'], list.slice(0, S.n).map(r => [esc(r.name), PF[r.platform] || '', prog(r) + '<small>' + r.done + ' / ' + r.need + ' 集</small>', r.gap ? '<span class="r">' + r.gap + ' 集</span>' : r.st === 'full' ? '爬齐' : '', heat(r), r.st === 'free' ? '没登记' : r.stage === '待爬' ? '' : esc(r.stage) + (r.days ? '<br><small>停了 ' + r.days + ' 天</small>' : ''), link(r)])) + more(list.length) : '<p class="empty">没有符合的剧。</p>');
+}
+
+function log() {
+  const picked = isPick() ? new Set(rows.filter(r => r.pick).map(r => r.platform + '|' + nk(r.name))) : null;
+  const a = raw.log.filter(r => (!picked || picked.has(r['平台'] + '|' + nk(r['劇名']))) && (S.pf === 'all' || r['平台'] === S.pf) && (!S.q || nk(r['劇名']).includes(nk(S.q)))), days = {};
+  a.forEach(r => (days[r['時間'].slice(0, 10)] ||= []).push(r));
+  const add = r => Math.max(0, (Number(r['新已爬']) || 0) - (Number(r['原已爬']) || 0));
+  return '<div class="head"><h2>每日进展</h2><p>' + (isPick() ? '只看片单里的剧。' : '') + '每小时比对一次爬片表' + (raw.since ? '，从 ' + esc(raw.since) + ' 开始记录。' : '。') + '</p>' + search() + '</div>'
+    + (Object.keys(days).map(d => '<section class="day"><h3>' + d.slice(5).replace('-', '/') + ' 新爬 ' + num(sum(days[d], add)) + ' 集</h3>' + table(['剧名','平台','已爬集数','进度','时间'], days[d].slice(0, 200).map(r => [esc(r['劇名']), PF[r['平台']] || '', add(r) ? esc(r['原已爬'] || 0) + ' → <span class="r">' + esc(r['新已爬']) + '</span>' : esc(r['新已爬']), r['原階段'] === r['新階段'] ? esc(r['新階段']) : esc(r['原階段']) + ' → ' + esc(r['新階段']), esc(r['時間'].slice(11))])) + '</section>').join('') || '<p class="empty">还没有进展记录。同事在爬片表更新集数或进度后，下一次整点同步就会出现在这里。</p>');
+}
+
+function siteView() {
+  const want = S.pf === 'all' ? Object.keys(PF) : [S.pf];
+  if (want.some(p => !site[p])) { want.forEach(loadSite); return '<div class="head"><h2>网站更新</h2></div><p class="empty">正在读取。</p>'; }
+  const bad = want.find(p => site[p].error); if (bad) return '<p class="empty">读取失败：' + esc(site[bad].error) + '</p>';
+  const a = want.flatMap(p => site[p].changes.map(r => ({...r, pf:p}))).sort((x, y) => x['時間'] < y['時間'] ? 1 : x['時間'] > y['時間'] ? -1 : 0), types = [...new Set(a.map(r => r['類型']))];
+  const list = a.filter(r => (S.type === 'all' || r['類型'] === S.type) && (!S.q || nk(r['劇名']).includes(nk(S.q))));
+  const got = r => { const m = map['short' + r.pf + '|' + nk(r['劇名'])]; return !m ? '' : m.st === 'free' ? '没登记' : m.gap > 0 ? '爬到 ' + m.done + '，<span class="r">剩 ' + m.gap + ' 集</span>' : '已爬齐'; };
+  return '<div class="head"><h2>网站更新</h2><p>' + want.map(p => PF[p] + ' ' + esc((site[p].lastRun || {})['時間'] || '')).join('，') + '</p>' + (rows ? '' : plat(S.pf)) + '</div><div class="head">' + chips([['all','全部']].concat(types.map(t => [t, TYPE[t] || t])), S.type, 'type') + search() + '</div>'
+    + (list.length ? table(['剧名','平台','更新','变化','时间'].concat(rows ? ['我们爬到'] : []), list.slice(0, S.n).map(r => [esc(r['劇名']), PF[r.pf], esc(TYPE[r['類型']] || r['類型']) + (/補記/.test(r['區塊'] || '') ? '<br><small>补记</small>' : ''), esc(r['變動前']) + (r['變動前'] ? ' → ' : '') + esc(r['變動後']), esc(r['時間'])].concat(rows ? [got(r)] : []))) + more(list.length) : '<p class="empty">没有符合的更新。</p>');
+}
+
+function draw(keep) {
+  const old = [...document.querySelectorAll('.rail')].map(x => { const a = x.querySelector('.on'); return a && [a.offsetLeft, a.offsetWidth]; });
+  hero();
+  const f = {todo, all:every, log, site:siteView}[S.view];
+  const pos = keep && $('#q') ? $('#q').selectionStart : null;
+  const html = rows ? f() : key && !err ? '' : '<p class="empty">打开密钥后显示。</p>';
+  $('#main').innerHTML = !html || html.startsWith('<section class="sec') ? html : '<section class="sec"><div class="w">' + html + '</div></section>';
+  if (pos !== null && $('#q')) { $('#q').focus(); $('#q').setSelectionRange(pos, pos); }
+  if (!calm) document.querySelectorAll('.rail').forEach((x, i) => { const a = x.querySelector('.on'), o = old[i]; if (a && o && o[0] !== a.offsetLeft && a.animate) a.animate([{transform:'translateX(' + (o[0] - a.offsetLeft) + 'px) scaleX(' + o[1] / a.offsetWidth + ')'}, {transform:'none'}], {duration:420, easing:'cubic-bezier(.16,1,.3,1)', pseudoElement:'::before'}), a.querySelectorAll('span,small,svg').forEach(y => y.animate([{color:'#ffffff'}, {color:'#ffffff', offset:.4}, {}], 220)), a.firstElementChild || a.animate([{color:'#ffffff'}, {color:'#ffffff', offset:.4}, {}], 220); });
+  const now = [S.view, S.kind, S.pf, S.lv, S.st, S.type, S.sort, !!rows].join(), m = $('#main');   // 换了内容才滑入，打字搜索时不动
+  if (now !== seen) { m.classList.remove('in'); if (!calm) { m.querySelectorAll('.row, tbody tr').forEach((x, i) => x.style.setProperty('--n', Math.min(i, 12))); void m.offsetWidth; m.classList.add('in'); } seen = now; } else m.classList.remove('in');
+}
+const run = (ok, no) => ({getTracking: k => REMOTE.getTracking(k).then(ok, e => no(e.message)), getData: p => REMOTE.getData(p).then(ok, e => no(e.message))});
+function loadSite(p) { if (site[p] === undefined) { site[p] = null; run(d => { site[p] = d; draw(); }, m => { site[p] = {error:m}; draw(); }).getData(p); } }
+function enter(k) { key = k; err = ''; rows = null; draw(); run(d => { store.set(k); prepare(d); draw(); }, m => { err = /权限/.test(m) ? 'key' : m; if (err === 'key') store.set(''); draw(); }).getTracking(k); }
+
+const point = e => { const u = e.target.closest('.bars u'), a = $('.bars .at'); if (a && a !== u && (u || e.type === 'pointerover')) a.classList.remove('at'); if (u) { u.classList.add('at'); $('#tip').textContent = u.dataset.t; } else if (e.type === 'pointerover' && $('#tip') && !e.target.closest('.wave')) $('#tip').textContent = tip; };
+document.addEventListener('pointerover', point);
+const stick = () => document.documentElement.classList.toggle('stuck', scrollY > 64); addEventListener('scroll', stick, {passive:true}); stick();
+if (liquid) { $('.bg').append(liquid.c); if (calm) { liquid.paint(9000); addEventListener('resize', () => liquid.paint(9000)); } else requestAnimationFrame(liquid.loop); }
+document.addEventListener('click', e => {
+  point(e);
+  const b = e.target.closest('button'); if (!b || b.closest('form')) return;
+  const d = b.dataset;
+  if (b.id === 'more') { S.n += 50; return draw(); }
+  S.n = 30;
+  if (d.view) { if (scrollY > 60) scrollTo(0, 0); S.view = d.view; S.q = ''; } else if (d.kind) { S.kind = d.kind; S.lv = 'all'; if (S.st === 'off') S.st = 'todo'; } else if (d.pf) S.pf = d.pf; else if (d.lv) S.lv = d.lv; else if (d.st) S.st = d.st; else if (d.type) S.type = d.type;
+  else if (d.go) { S.view = 'all'; S.st = d.go; S.q = ''; }
+  draw();
+});
+const typed = e => { if (e.target.id === 'q' && !e.isComposing) { S.q = e.target.value; S.n = 30; draw(true); } };   // 注音、拼音还在选字时先不重画
+document.addEventListener('input', typed);
+document.addEventListener('compositionend', e => typed({target:e.target}));
+document.addEventListener('change', e => { if (e.target.id === 'sort') { S.sort = e.target.value; draw(); } });
+document.addEventListener('submit', e => { e.preventDefault(); const v = $('#k').value.trim().replace(/^.*[?&#]k=/, ''); if (v) enter(v); });
+key = KEY0 || store.get();
+if (key) enter(key); else draw();
+}</script></body></html>
