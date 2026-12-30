@@ -93,6 +93,42 @@ td{padding:14px 18px 14px 0;border-bottom:1px solid var(--line);white-space:nowr
 .row{grid-template-columns:46px minmax(0,1fr) auto;gap:8px 12px}.row>b{width:44px;font-size:15px;padding:5px 0 6px;align-self:start;margin-top:2px}.row h3{font-size:20px}.row .heat{grid-column:2/4;order:4}.heat br{display:none}.heat small{margin-left:10px}.row .crawl{grid-column:2/4;order:5}.left strong{font-size:32px}
 thead{display:none}tr{display:grid;padding-block:14px;border-bottom:1px solid var(--line)}td{display:flow-root;border:0;padding:3px 0 3px 6em;white-space:normal}td::before{content:attr(data-l);float:left;margin-left:-6em;color:var(--mute);font-size:15px}td.n{padding-left:0}td.n::before{display:none}td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* 制作流程：沿用银黑导航；高亮状态与页面动作分开 */
+#nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+#nav button{padding:14px;column-gap:12px}
+#nav span{font-size:21px}#nav small{font-size:14px}
+.fbar,.fact{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.fbar h1{font-size:clamp(32px,4vw,46px)}.fbar .rail,.fbar input{margin-left:auto}
+.fbar h2{font-size:30px}.fbar input{max-width:260px}
+.fmode,.fmsg,.ft0{color:var(--live)}.ft1{color:var(--hot)}.ft2{color:#ffce84}.ft3{color:#b6cfff}
+.fmode{font-size:15px;font-weight:650;border:1px solid #b4ff2b55;border-radius:7px;padding:3px 10px;background:#b4ff2b0b}
+.fsub,.fplan p,.fc,.ffoot{font-size:16px;line-height:1.6;color:var(--mute)}
+.fsub{margin:13px 0 18px}.fsub b{color:#fff}.fmsg{margin-bottom:0;overflow-wrap:anywhere}
+.fsteps{display:grid;grid-template-columns:repeat(7,1fr);border-block:1px solid var(--line);gap:8px}
+.fsteps button{position:relative;padding:17px 6px 14px;text-align:left;font-size:15px;color:var(--mute)}
+.fsteps span{display:block;font-size:16px;font-weight:650}.fsteps strong{font-size:clamp(30px,3vw,41px);line-height:1.1;color:white}
+.fsteps button[aria-pressed=true] :is(strong,span){color:var(--live)}
+.fsteps button[aria-pressed=true]::before,.fsteps button:hover::before{content:"";position:absolute;left:0;right:10%;height:3px;background:var(--live);top:-1px}
+.ffoot{margin-top:18px;font-size:14px}.ffoot span{flex:1 1 430px}
+.fx,.fcta{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;white-space:nowrap;font-weight:650;min-height:40px;border:1px solid #ffffff46;border-radius:10px;padding:8px 14px;color:white;font-size:15px}
+.fcta,.fx[aria-pressed=true]{background:var(--live);color:#101708;border-color:var(--live)}.fcta{min-height:46px;padding-inline:21px;font-size:16px}
+.fx:hover{border-color:var(--live)}.fcta:hover{background:#d0ff78}
+.fplan{padding:20px 24px;margin:20px 0;border-radius:14px;background:#b4ff2b09;border:1px solid #b4ff2b55;font-size:17px;line-height:1.75}
+.fplan .fbar b{color:var(--live);margin-right:auto}.fplan p{margin:12px 0}
+.frow{display:grid;grid-template-columns:3.2rem minmax(0,1fr) 135px minmax(196px,auto);align-items:center;padding:19px 0;gap:16px;border-bottom:1px solid var(--line)}
+.frow h3{font-size:21px;line-height:1.4;margin:0;overflow-wrap:anywhere}.frow h3 span{font-size:16px;color:#dadfe4;white-space:nowrap}
+.frow small{color:var(--mute);display:block;font-size:15px;line-height:1.55;margin-top:3px;overflow-wrap:anywhere}
+.findex{font-size:21px;color:#adb6c4;font-weight:700}.fact{justify-content:flex-end;gap:8px}.fact a{font-size:15px}
+@media(max-width:1060px){#nav button{padding:10px;column-gap:8px}#nav span{font-size:17px}#nav svg{width:24px}.frow{grid-template-columns:2.5rem 1fr 115px 180px;gap:10px}.fact .fx{padding-inline:9px}}
+@media(max-width:880px){#nav{display:flex;overflow-x:auto;scrollbar-width:thin}#nav button{flex:1 0 112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:68px}
+#nav span,#nav small{align-self:center}#nav span{font-size:16px}#nav svg{display:none}
+.fsteps{grid-template-columns:repeat(4,1fr)}.fsteps button{padding:12px 0}.fsteps span{font-size:15px}
+.fbar .rail{margin-left:0}.fbar input{order:4;flex-basis:100%;width:100%;max-width:100%}.fbar .fcta{margin-left:auto}
+.frow{grid-template-columns:35px minmax(0,1fr);gap:7px;align-items:start}.frow h3{font-size:19px}
+.fscore,.fact{grid-column:2}.fscore small{display:inline;margin-left:12px}.fact{justify-content:flex-start;margin-top:4px}
+.fplan{padding:14px}.fplan .fbar b{width:100%}}
+@media(max-width:500px){.fbar .rail{display:flex;width:100%}.fbar .rail button{flex:1;padding:6px 8px}.fbar{gap:9px}.fbar .fcta{padding-inline:13px}.fbar h2{font-size:25px}#nav button{flex-basis:104px}.frow{grid-template-columns:27px 1fr}.findex{font-size:17px}.fsteps span{font-size:14px}.fsteps{gap:4px}}
+.fsee{font:inherit;color:var(--live);text-decoration:underline;text-underline-offset:3px;padding:3px 4px}.fplan [data-planfile]{margin-top:12px}
 </style></head><body>
 <div class="bg" aria-hidden="true"></div>
 <header class="w bar"><b>爬片监控台</b></header>
@@ -109,7 +145,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const num = v => (Number(v) || 0).toLocaleString('en-US');
 const PF = {huangdou:'黄豆', huangguo:'黃果AI'};
-const VIEWS = [['todo','先爬什么'],['all','全部剧集'],['log','每日进展'],['site','网站更新']];
+const VIEWS = [['todo','先爬什么'],['flow','制作流程'],['all','全部剧集'],['log','每日进展'],['site','网站更新']];
 const STATE = {full:'已爬齐', part:'有缺集', none:'还没爬', free:'没登记'};
 const KIND = {pick:'片单', short:'短剧', ani:'漫剧', both:'全部'};
 const TYPE = {'集數增加':'集数增加','集數減少':'集数减少','完結':'完结','原創標記':'原创标记'};
@@ -117,7 +153,7 @@ const TYPE = {'集數增加':'集数增加','集數減少':'集数减少','完�
 const MINOR = /萝莉|蘿莉|loli|正太|shota|幼女|幼童|幼齿|幼齒|女童|男童|儿童|兒童|小孩|未成年|小学|小學|初中|国中|國中|中学|中學|高中|高[一二三]|初[一二三]/i;
 const nk = s => String(s || '').toLowerCase().replace(/[\s《》「」“”"'‘’·•,，.。!！?？:：;；~～\-—_、()（）【】\[\]*]/g, '');
 const S = {view:'todo', kind:'pick', pf:'all', lv:'all', st:'todo', sort:'heat', type:'集數增加', q:'', n:30};
-const GLYPH = {todo:'M18 5v17M11 15l7 7 7-7M5 25v6h26v-6', all:'M5 5h11v11H5zM20 5h11v11H20zM5 20h11v11H5zM20 20h11v11H20z', log:'M5 31h26M9 31V20M18 31V13M27 31V5', site:'M30 14A13 13 0 0 0 7 11M6 5v7h7M6 22a13 13 0 0 0 23 3M30 31v-7h-7'};
+const GLYPH = {flow:'M3 4H14V14H3ZM22 22H33V32H22ZM14 9H27V17M8 19V27H17',todo:'M18 5v17M11 15l7 7 7-7M5 25v6h26v-6', all:'M5 5h11v11H5zM20 5h11v11H20zM5 20h11v11H5zM20 20h11v11H20z', log:'M5 31h26M9 31V20M18 31V13M27 31V5', site:'M30 14A13 13 0 0 0 7 11M6 5v7h7M6 22a13 13 0 0 0 23 3M30 31v-7h-7'};
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 // 背景：缓慢流动的液态黑银。低解析度、每秒约 30 帧，画面看不到时暂停；不支援就用 CSS 渐层
 const liquid = (() => {
@@ -144,7 +180,7 @@ let panel = '', tip = '', booted = false, seen = '', raf = 0, key = KEY0, rows =
 const store = { get(){ try { return localStorage.getItem('wb_key') || ''; } catch(e) { return ''; } }, set(v){ try { localStorage.setItem('wb_key', v); } catch(e) {} } };
 
 function prepare(d) {
-  raw = d; map = {};
+  raw = d; map = {}; F.base=null; F.demo.clear(); F.verified.clear();
   const out = [];
   d.rows.concat(d.untracked).forEach(r => {
     r.kind = /漫/.test(r.sheet || '') ? 'ani' : 'short';
@@ -199,7 +235,7 @@ const plat = cur => '<div class="rail">' + [['all','全部']].concat(Object.entr
 function hero() {
   const pk = rows ? rows.filter(isNow) : [], tg = sum(pk, r => r.gap), day = rows ? gain(logRows().filter(r => r['時間'].slice(0, 10) === raw.today)) : 0, today = rows ? raw.today : '';
   const fresh2 = Object.values(site).filter(x => x && x.changes).flatMap(x => x.changes).filter(r => today && r['時間'].slice(0, 10) === today).length;
-  const hint = {todo: !rows ? '今天要交的' : tg ? '<u>' + (nowDay() === raw.today ? '今日' : md(nowDay()) + ' ') + '</u>还剩 ' + num(tg) + ' 集' : pk.length ? '<u>' + (nowDay() === raw.today ? '今日' : md(nowDay()) + ' ') + '</u>都爬齐了' : '按热度排', all: !rows ? '每部爬到哪' : num(mine().filter(r => r.st === 'part' || r.st === 'none' || (isPick() && r.st === 'free')).length) + ' 部<u>没爬齐</u>', log: !rows ? '每天爬多少' : '<u>今天</u>新爬 ' + num(day) + ' 集', site: fresh2 ? '<u>今天</u>' + num(fresh2) + ' 笔<u>更新</u>' : '<u>两个网站的</u>新集数'};
+  const hint = {flow:'下载与后期归档',todo: !rows ? '今天要交的' : tg ? '<u>' + (nowDay() === raw.today ? '今日' : md(nowDay()) + ' ') + '</u>还剩 ' + num(tg) + ' 集' : pk.length ? '<u>' + (nowDay() === raw.today ? '今日' : md(nowDay()) + ' ') + '</u>都爬齐了' : '按热度排', all: !rows ? '每部爬到哪' : num(mine().filter(r => r.st === 'part' || r.st === 'none' || (isPick() && r.st === 'free')).length) + ' 部<u>没爬齐</u>', log: !rows ? '每天爬多少' : '<u>今天</u>新爬 ' + num(day) + ' 集', site: fresh2 ? '<u>今天</u>' + num(fresh2) + ' 笔<u>更新</u>' : '<u>两个网站的</u>新集数'};
   $('#nav').innerHTML = VIEWS.map(v => '<button type="button" data-view="' + v[0] + '"' + (S.view === v[0] ? ' class="on" aria-current="page"' : '') + '><svg viewBox="0 0 36 36" aria-hidden="true"><path d="' + GLYPH[v[0]] + '"/></svg><span>' + v[1] + '</span><small>' + hint[v[0]] + '</small></button>').join('');
   const mini = S.view === 'log' || S.view === 'site', say = (t, d) => { $('#hero').className = 'hero' + (d === undefined ? ' solo' : ''); $('#hero').innerHTML = t + (d || ''); };
   if (!key || err === 'key') {
@@ -207,6 +243,7 @@ function hero() {
     return;
   }
   if (!rows) return say(err ? '<h1>暂时读不到爬片表</h1><p class="lead">' + esc(err) + '</p>' : '<h1>正在读取爬片表</h1><p class="lead">约需 10 秒</p><div class="seg load">' + Array.from({length:16}, (_, i) => '<i style="animation-delay:' + i * 60 + 'ms"></i>').join('') + '</div>');
+  if(S.view==='flow')return say(flowHero());
   const a = mine(), g = k => a.filter(r => r.st === k), c = {full:g('full'), part:g('part'), none:g('none'), free:g('free')};
   const reg = c.full.concat(c.part, c.none, isPick() ? c.free : []), left = sum(reg, r => r.gap), done = sum(reg, r => Math.min(r.done, r.need)), need = sum(reg, r => r.need);
   const sub = {full:num(sum(c.full, r => r.need)) + ' 集', part:'剩 ' + num(sum(c.part, r => r.gap)) + ' 集', none:'共 ' + num(sum(c.none, r => r.need)) + ' 集', free:isPick() ? '共 ' + num(sum(c.free, r => r.need)) + ' 集，要先登记' : '网站有，爬片表没有'};
@@ -222,7 +259,7 @@ function hero() {
 }
 
 // 一行剧：今日要交与持续制作共用
-const line = (r, i) => '<article class="row"><b>' + (i + 1) + '</b><div><h3>' + esc(r.name) + '</h3><small>' + (lvOf(r) ? '<span class="lv ' + lvOf(r) + '">' + lvOf(r) + '</span>' : '') + pfName(r) + '，' + (r.st === 'free' ? '爬片表还没登记' : r.st === 'none' ? '登记了，还没爬' : r.st === 'part' ? '有新集没爬' : r.st === 'gone' ? '来源已下架' : '已爬齐') + (r.row ? '，' + link(r) : '') + (isPick() && r.pick.only ? '，TG 有，片单表还没有' : '') + sentNote(r) + (isPick() && r.pick.note && r.gap ? '<br>同事备注：' + esc(r.pick.note) : '') + '</small></div><div class="heat">' + heat(r) + '</div><div class="crawl">' + prog(r) + '<small>已爬 ' + r.done + ' / ' + r.need + ' 集</small></div><div class="left">' + (r.gap ? '<small>还剩</small><strong>' + r.gap + '<em>集</em></strong>' : over(r) && r.stage !== '完成' ? '<small>媒资库</small><b class="next">已上传</b>' : '<small>' + (r.stage === '完成' ? '' : '下一步') + '</small><b class="next">' + esc(r.stage === '完成' ? '已完成' : r.stage === '未登记' ? '先登记' : r.stage.replace(/^待/, '')) + '</b>') + '</div></article>';
+const line = (r, i) => '<article class="row"><b>' + (i + 1) + '</b><div><h3>' + esc(r.name) + '</h3><small>' + (lvOf(r) ? '<span class="lv ' + lvOf(r) + '">' + lvOf(r) + '</span>' : '') + pfName(r) + (r.gap&&r.kind==='short'&&r.st!=='gone'?' <button class="fsee" data-fseries="'+esc(r.name)+'" data-platform="'+esc(r.platform)+'">看缺集</button>':'') + '，' + (r.st === 'free' ? '爬片表还没登记' : r.st === 'none' ? '登记了，还没爬' : r.st === 'part' ? '有新集没爬' : r.st === 'gone' ? '来源已下架' : '已爬齐') + (r.row ? '，' + link(r) : '') + (isPick() && r.pick.only ? '，TG 有，片单表还没有' : '') + sentNote(r) + (isPick() && r.pick.note && r.gap ? '<br>同事备注：' + esc(r.pick.note) : '') + '</small></div><div class="heat">' + heat(r) + '</div><div class="crawl">' + prog(r) + '<small>已爬 ' + r.done + ' / ' + r.need + ' 集</small></div><div class="left">' + (r.gap ? '<small>还剩</small><strong>' + r.gap + '<em>集</em></strong>' : over(r) && r.stage !== '完成' ? '<small>媒资库</small><b class="next">已上传</b>' : '<small>' + (r.stage === '完成' ? '' : '下一步') + '</small><b class="next">' + esc(r.stage === '完成' ? '已完成' : r.stage === '未登记' ? '先登记' : r.stage.replace(/^待/, '')) + '</b>') + '</div></article>';
 
 function todo() {
   if (isPick()) return picks();
@@ -237,9 +274,9 @@ function picks() {
   const L = '高中低', a = mine().filter(r => r.st !== 'gone'), now = a.filter(isNow).sort((x, y) => (y.gap > 0) - (x.gap > 0) || over(x) - over(y) || score(y) - score(x));
   const rest = a.filter(r => !isNow(r)), bad = r => MINOR.test(r.name), open = rest.filter(r => r.gap > 0 && !bad(r)), make = rest.filter(r => !r.gap && r.st === 'full' && r.stage !== '完成' && !bad(r)), prev = batches()[1], late = rest.filter(r => r.pick.due && r.pick.due < nowDay() && !(r.pick.sent && r.pick.sent.date >= r.pick.due) && r.stage !== '完成' && !bad(r));
   const pick = {all:open, make, late, prev:rest.filter(r => prev && r.pick.due === prev)}[S.lv] || open.filter(r => lvOf(r) === S.lv);
-  const list = pick.filter(hit).sort((x, y) => (S.lv === 'prev' ? (y.gap > 0) - (x.gap > 0) : S.lv === 'make' ? over(x) - over(y) : S.lv === 'late' ? (x.pick.due < y.pick.due ? 1 : x.pick.due > y.pick.due ? -1 : 0) : 0) || score(y) - score(x)), skip = rest.filter(r => bad(r) && (r.gap > 0 || r.pick.due === nowDay())).length, n = k => num(open.filter(r => lvOf(r) === k).length);
-  return (now.length ? '<section class="sec now"><div class="w"><div class="head"><h2>' + (nowDay() === raw.today ? '今日要交' : '最近一批') + '</h2><p>' + md(nowDay()) + (now.some(r => r.pick.tg) ? ' TG 群片单的 ' : ' 进片单的 ') + now.length + ' 部，' + now.filter(r => !r.gap && r.st === 'full').length + ' 部已爬齐' + (raw.tg && raw.tg.on ? '，' + now.filter(over).length + ' 部已回报上传媒资库' : '') + '。' + tgNote() + '</p></div>' + now.map(line).join('') + '</div></section>' : '')
-    + (front() ? '<section class="sec over"><div class="w"><div class="head"><h2>整份片单</h2></div>' + panel + '</div></section>' : '') + '<section class="sec"><div class="w"><div class="head"><h2>持续制作</h2><p>之前进片单的剧，热度分高的排最前。</p></div><div class="head">' + chips([['all','没爬齐 ' + num(open.length)], ['高','高优先 ' + n('高')], ['中','中优先 ' + n('中')], ['低','低优先 ' + n('低')]].concat(prev ? [['prev','前一批 ' + md(prev)]] : [], raw.tg && raw.tg.on && late.length ? [['late','要交过、没回报 ' + num(late.length)]] : [], [['make','爬齐了，待制作 ' + num(make.length)]]), S.lv, 'lv') + search() + '</div>'
+  const list = pick.filter(hit).sort((x, y) => (S.lv==='all'?ftier(x)-ftier(y):0) || (S.lv === 'prev' ? (y.gap > 0) - (x.gap > 0) : S.lv === 'make' ? over(x) - over(y) : S.lv === 'late' ? (x.pick.due < y.pick.due ? 1 : x.pick.due > y.pick.due ? -1 : 0) : 0) || score(y) - score(x)), skip = rest.filter(r => bad(r) && (r.gap > 0 || r.pick.due === nowDay())).length, n = k => num(open.filter(r => lvOf(r) === k).length);
+  return (now.length ? '<section class="sec now"><div class="w"><div class="head"><h2>' + (nowDay() === raw.today ? '今日要交' : '最近一批') + '</h2><p>' + md(nowDay()) + (now.some(r => r.pick.tg) ? ' TG 群片单的 ' : ' 进片单的 ') + now.length + ' 部，' + now.filter(r => !r.gap && r.st === 'full').length + ' 部已爬齐' + (raw.tg && raw.tg.on ? '，' + now.filter(over).length + ' 部已回报上传媒资库' : '') + '。' + tgNote() + '</p></div>' + '<div class="fbar"><button class="fcta" data-view="flow">进入制作流程</button><span class="fc">按今日任务和热度试排</span></div>' + now.map(line).join('') + '</div></section>' : '')
+    + (front() ? '<section class="sec over"><div class="w"><div class="head"><h2>整份片单</h2></div>' + panel + '</div></section>' : '') + '<section class="sec"><div class="w"><div class="head"><h2>持续制作</h2><p>先按优先级分组，同级热度分高的排最前。</p></div><div class="head">' + chips([['all','没爬齐 ' + num(open.length)], ['高','高优先 ' + n('高')], ['中','中优先 ' + n('中')], ['低','低优先 ' + n('低')]].concat(prev ? [['prev','前一批 ' + md(prev)]] : [], raw.tg && raw.tg.on && late.length ? [['late','要交过、没回报 ' + num(late.length)]] : [], [['make','爬齐了，待制作 ' + num(make.length)]]), S.lv, 'lv') + search() + '</div>'
     + (list.slice(0, S.n).map(line).join('') || '<p class="empty">没有符合的剧。</p>') + more(list.length) + (skip ? '<p class="note">另有 ' + skip + ' 部片名疑似涉及未成年，没有列入。</p>' : '') + '</div></section>';
 }
 
@@ -285,10 +322,181 @@ function siteView() {
     + (list.length ? table(['剧名','平台','更新','变化','时间'].concat(rows ? ['我们爬到'] : []), list.slice(0, S.n).map(r => [esc(r['劇名']), PF[r.pf], esc(TYPE[r['類型']] || r['類型']) + (/補記/.test(r['區塊'] || '') ? '<br><small>补记</small>' : ''), esc(r['變動前']) + (r['變動前'] ? ' → ' : '') + esc(r['變動後']), esc(r['時間'])].concat(rows ? [got(r)] : []))) + more(list.length) : '<p class="empty">没有符合的更新。</p>');
 }
 
+// 制作流程：只有已有的只读接口；试排和本机核验在当前标签页内生效。
+const F = {step:0,level:'all',demo:new Map(),verified:new Map(),notice:'',focus:'',base:null,showBatch:false,take:3};
+const FSTEPS = ['待下载','去水印','上字幕','上水印','存媒资库','存 NAS','归档完成'];
+const FLEVELS = ['今日要交','高优先','中优先','低优先','未分级'];
+const fnorm = s => String(s||'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+const fnum = v => {const n=Number(String(v??'').replaceAll(',',''));return Number.isFinite(n)&&n>0?n:0};
+const fle = r => ['高','中','低'].includes(r.pick?.level) ? r.pick.level : r.level;
+const ftier = r => r.pick?.due&&r.pick.due===raw.today ? 0 : ({高:1,中:2,低:3}[fle(r)] || 4);
+const fscore = r => fnum(r.pick?.hot==null || r.pick.hot==='' ? r.hot : r.pick.hot);
+const forder = (x,y) => ftier(x.r)-ftier(y.r) || fscore(y.r)-fscore(x.r) || Math.min(100,fnum(y.r.pct))-Math.min(100,fnum(x.r.pct)) ||
+  (x.series<y.series?-1:x.series>y.series?1:0) || x.ep-y.ep;
+const fep = n => 'EP'+String(n).padStart(3,'0');
+const fcheck = /少[男女]|学生|學生|校[園园]|[jJ][kK]|[1一][0-7]岁/i;
+function buildFlow(){
+  const list=[], byId=new Map(), missing=new Set(), last=batches().filter(d=>d<raw.today)[0];
+  for (const p of Object.keys(PF)){
+    const d=site[p], live=new Map(), changes=new Map(), reg=new Map();
+    for(const r of rows) if(r.platform===p && r.kind==='short'){
+      const n=fnorm(r.name);if(!reg.has(n)||r.done>reg.get(n).done)reg.set(n,r);
+    }
+    for(const x of d.list){
+      const id=String(x['劇ID']),n=fnorm(x['劇名']);
+      if(x['狀態']==='上架中' && /^[a-zA-Z0-9_-]{1,80}$/.test(id))live.set(n,live.has(n)?null:x);
+    }
+    for(const c of d.changes){
+      if(c['類型']!=='集數增加')continue;
+      const id=String(c['劇ID']),a=Number(c['變動前']),b=Number(c['變動後']),day=String(c['時間']).slice(0,10);
+      if(!/^\d{4}-\d\d-\d\d$/.test(day)||!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<=a||b>10000||b-a>500||day>raw.today)continue;
+      if(!changes.has(id))changes.set(id,new Map());
+      const inc=changes.get(id);
+      for(let n=a+1;n<=b;n++)if(!inc.has(n)||inc.get(n).day<=day)inc.set(n,{day,bad:!!c['子集驗證']&&c['子集驗證']!=='正常'});
+    }
+    for(const [name,r] of reg){
+      const x=live.get(name),due=r.pick?.due||'',done=Number(r.done),need=Number(r.need);
+      if(r.st==='gone'||due>raw.today||!Number.isInteger(done)||!Number.isInteger(need)||done<0||need<1||need>10000)continue;
+      const check=r.name+' '+(x?.['標籤']||'');
+      if(!x||r.status!=='上架中'||MINOR.test(check)||fcheck.test(check)){
+        if(r.pick&&r.gap)missing.add(p+name);continue;
+      }
+      const sid=String(x['劇ID']),series=p+':'+sid,inc=changes.get(sid)||new Map();
+      const make=(ep,step,origin)=>({id:series+':'+ep,series,ep,step,r,sid,origin,price:x['付費']||''});
+      // 仅将表中已齐的片单按整批显示。APP 版、字幕、媒资库都是剧级记录，不作为逐集完成证明。
+      if(r.pick && done && !r.gap){
+        const dest=Number(r.media)>=need ? (r.nas?6:5) :
+          ['完成','待NAS归档','待媒资库','待上架'].includes(r.stage)?4 : 1;
+        const task=make(0,dest,'表中已齐 · '+done+' 集');list.push(task);byId.set(task.id,task);
+      }
+      if(!r.gap||need-done!==Number(r.gap))continue;
+      const dueBatch=due&&(due>='2026-12-30'||due===last);
+      for(let ep=done+1;ep<=need;ep++){
+        const ch=inc.get(ep);
+        if(!dueBatch && !(ch && (ch.day>='2026-12-30'||(r.pick&&done))))continue;
+        if(ch?.bad||ep>fnum(x['集數'])){missing.add(series);continue}
+        const t=make(ep,0,due===raw.today?'今日片单':ch?'增集 '+md(ch.day):'片单补集');
+        list.push(t);byId.set(t.id,t);
+      }
+    }
+  }
+  list.sort(forder);return {list,byId,missing:missing.size};
+}
+function flowReady(){
+  if(F.base)return true;
+  Object.keys(PF).forEach(loadSite);
+  if(!Object.keys(PF).every(p=>Array.isArray(site[p]?.changes)&&Array.isArray(site[p]?.list)))return false;
+  F.base=buildFlow();return true;
+}
+const fstep = t => F.demo.get(t.id) ?? (F.verified.has(t.id)?1:t.step);
+const fscope = () => F.base.list.filter(t=>inPf(t.r));
+const fmatch=t=>hit(t.r)&&(F.level==='all'||String(ftier(t.r))===F.level);
+const fnext = () => fscope().filter(t=>fmatch(t)&&fstep(t)===0 && t.r.platform==='huangguo' && /^\d+$/.test(t.sid)).slice(0,F.take);
+const fpage=t=> 'https://huangguoai.com/video/'+t.sid+'/'+(t.ep>1?'ep-'+t.ep+'/':'');
+function planFile(){
+  const ids=fnext().map(t=>t.id);
+  if(!ids.length||F.step!==0||!F.showBatch)return;
+  const plan={format:'monitor-plan-v1',date:raw.today,ids};
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(plan)],{type:'application/json'}));
+  a.download='monitor-plan-'+raw.today+'.json';a.target='_self';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),15000);
+}
+function flowHero(){
+  if(!flowReady()){
+    const bad=Object.keys(PF).filter(p=>site[p] && (!Array.isArray(site[p].changes)||!Array.isArray(site[p].list)));
+    return '<h1>制作流程</h1><p class="lead">'+(bad.length?bad.map(p=>PF[p]).join('、')+' 暂时没有有效数据。 <button class="fx" data-fretry="1">重试</button>':'正在核对两站的片单、热度和更新集数…')+'</p>';
+  }
+  const a=fscope(), counts=FSTEPS.map((_,i)=>a.filter(t=>fstep(t)===i).length), n=a.filter(t=>!fstep(t)&&!ftier(t.r)).length;
+  const state=F.demo.size?'模拟中 · '+F.demo.size+' 项':'预览模式';
+  return '<div class="fbar"><h1>制作流程</h1><span class="fmode">'+state+'</span>'+plat(S.pf)+'</div>'+
+   '<p class="fsub">'+esc(raw.today)+'　'+(n?'今日还缺 <b>'+n+' 集</b>':nowDay()===raw.today?'今日无待下载集数':'今日片单尚未发布')+'。只读核对，不会自动下载、扣币、启动工作台或回写。'+(raw.tg?.stale?' <b>片单同步已过期。</b>':'')+'</p>'+
+   '<div class="fsteps" aria-label="制作环节">'+FSTEPS.map((s,i)=>'<button data-step="'+i+'" aria-pressed="'+(F.step===i)+'"><span>'+s+'</span><strong>'+counts[i]+'</strong> '+(i?'项':'集')+'</button>').join('')+'</div>'+
+   '<div class="fbar ffoot"><span>工作台：去水印、上字幕、上水印。归档：媒资库和 NAS 分开核对。</span>'+
+   '<button class="fx" data-read="1">读入本机核验单'+(F.verified.size?' · '+F.verified.size:'')+'</button><input hidden type="file" id="fload" accept=".json,application/json">'+
+   (F.demo.size||F.verified.size?'<button class="fx" data-resetflow="1">恢复表中进度</button>':'')+'</div>'+
+   (F.notice?'<p class="fmsg" role="status">'+esc(F.notice)+'</p>':'');
+}
+function flowRow(t,i){
+  const r=t.r,stage=fstep(t),tier=ftier(r),meta=F.verified.get(t.id),demo=F.demo.has(t.id);
+  const name=esc(r.name),episode=t.ep?fep(t.ep):'整批',primary=fscore(r),hot=primary?((r.pick?.hot!=null&&r.pick.hot!==''?'片单':'竞品')+' '+primary):fnum(r.pct)?'站内前 '+top(r)+'%':'站内未分位';
+  const label=demo?'模拟进度':meta?'本机核验单匹配':t.origin;
+  const task=esc(t.id),download=stage===0,canOpen=download&&r.platform==='huangguo'&&/^\d+$/.test(t.sid);
+  const sheet=t.ep?'':' · 表中字幕：'+esc(r.sub||'未登记')+' · APP 版 '+esc(r.app||0)+' · 媒资库 '+esc(r.media||0)+' · NAS '+(r.nas?'已登记':'未登记');
+  const side=meta?' · '+esc(meta.spec):download&&r.platform==='huangdou'?' · '+esc(t.price||'权限待核实')+'，不扣币':'';
+  return '<article class="frow"><div class="findex">'+String(i+1).padStart(2,'0')+'</div><div><h3>'+name+' <span>'+episode+'</span></h3><small>'+PF[r.platform]+' · '+esc(label)+side+sheet+'</small></div>'+
+    '<div class="fscore"><b class="ft'+tier+'">P'+tier+' · '+FLEVELS[tier]+'</b><small>'+hot+'</small></div>'+
+    '<div class="fact">'+(canOpen?'<a class="fx" href="'+fpage(t)+'" target="_blank" rel="noopener noreferrer">单集页</a>':r.row?link(r):'')+
+    (stage<6?'<button class="fx" data-advance="'+task+'">模拟'+['已下载','已去水印','已加字幕','已加水印','已入库','NAS 已归档'][stage]+'</button>':'')+
+    (demo?'<button class="fx" data-undo="'+task+'">撤回</button>':'')+'</div></article>';
+}
+function flowView(){
+  if(!F.base)return '';
+  const stage=fscope().filter(t=>fstep(t)===F.step),a=stage.filter(fmatch);
+  if(F.step>0)a.sort((x,y)=>Number(y.id===F.focus)-Number(x.id===F.focus)||Number(F.verified.has(y.id))-Number(F.verified.has(x.id)));
+  const opts=[['all','全部 '+stage.length],...FLEVELS.map((v,i)=>[String(i),'P'+i+' '+v+' '+stage.filter(t=>ftier(t.r)===i).length]).filter((v,i)=>i!==4||stage.some(t=>ftier(t.r)===4)||F.level==='4')];
+  const batch=fnext(), preview=F.showBatch&&F.step===0;
+  const msg=F.step===0?'今日先爬，其余先按高、中、低分级，同级比热度和站内排名。仅纳入片单缺集和实际增集。':F.step<=3?'按工作台工序核对。整批只反映爬片表的阶段，并不表示每集已通过检查。':'媒资库与 NAS 分开记录。整批按爬片表汇总，模拟操作仅在当前页面有效。';
+  return '<div class="fbar"><h2>'+FSTEPS[F.step]+'</h2><span class="fc">'+a.length+(F.step?' 项':' 集')+'</span>'+search()+
+    (!F.step?'<button class="fcta" data-batch="1">'+(preview?'收起试排':'试排下一批')+'</button>':'')+'</div>'+
+    '<p class="fsub">'+msg+'</p>'+chips(opts,F.level,'fl')+
+    (preview?'<div class="fplan"><div class="fbar"><b>模拟 · 黄果待核对</b>'+[1,3,8].map(n=>'<button class="fx" data-take="'+n+'" aria-pressed="'+(F.take===n)+'">'+n+' 集</button>').join('')+'</div><p>按当前筛选试排，黄豆权限另核。计划文件只有日期、版本和集数编号，不授权下载。</p>'+
+     (batch.length?batch.map((t,i)=>'<div>'+(i+1)+'　P'+ftier(t.r)+'　'+esc(t.r.name)+'　'+fep(t.ep)+'</div>').join('')+'<button class="fx" data-planfile="1">导出本机计划</button>':'没有可试排的黄果集数。')+'</div>':'')+
+    (a.slice(0,S.n).map(flowRow).join('')||'<p class="empty">当前条件下没有任务。<button data-fclear="1" class="fx">清除筛选</button></p>')+
+    (a.length>S.n?'<button id="more" class="more">再看 '+Math.min(50,a.length-S.n)+' 项</button>':'')+
+    '<p class="fsub">本机核验单只读取 ready.json，不上传。不保存模拟操作，刷新即可还原。'+(F.base.missing?'另有 '+F.base.missing+' 部因来源、内容或集数待核实未自动排入。':'')+'</p>';
+}
+function flowAction(d){
+  if(d.fseries){
+    S.view='flow';F.step=0;F.level='all';S.q=d.fseries;S.pf=d.platform;S.n=30;
+    F.showBatch=false;scrollTo(0,0);draw();return true;
+  }
+  if(d.view==='flow'){F.step=0;F.level='all';F.showBatch=false;return false}
+  if(S.view!=='flow')return false;
+  if(d.planfile){planFile();return true}
+  if(d.read){$('#fload')?.click();return true}
+  if(d.fretry){for(const p of Object.keys(PF))if(!Array.isArray(site[p]?.list)||!Array.isArray(site[p]?.changes))delete site[p];F.base=null;}
+  else if(d.step!==undefined){F.step=+d.step;F.level='all';S.q='';F.showBatch=false}
+  else if(d.fl!==undefined)F.level=d.fl;
+  else if(d.fclear){S.q='';S.pf='all';F.level='all'}
+  else if(d.batch)F.showBatch=!F.showBatch;
+  else if(d.take)F.take=+d.take;
+  else if(d.resetflow){F.demo.clear();F.verified.clear();F.notice='';F.step=0;S.q='';F.level='all';F.showBatch=false}
+  else if(d.advance||d.undo){
+    const t=F.base?.byId.get(d.advance||d.undo);if(!t)return true;
+    const original=F.verified.has(t.id)?1:t.step;
+    const next=Math.min(6,Math.max(original,fstep(t)+(d.advance?1:-1)));
+    if(next===original)F.demo.delete(t.id);else F.demo.set(t.id,next);
+    F.notice='仅演练：'+t.r.name+' '+(t.ep?fep(t.ep):'整批')+' · '+FSTEPS[next]+'。没有实际执行。';
+    F.focus=t.id;F.step=next;F.level='all';S.q='';F.showBatch=false;scrollTo(0,0);
+  }else return false;
+  S.n=30;draw();return true;
+}
+document.addEventListener('change',async e=>{
+  if(e.target.id!=='fload'||!F.base)return;
+  const file=e.target.files?.[0];if(!file)return;
+  try{
+    if(file.size>8e6)throw Error();
+    const m=JSON.parse(await file.text());
+    if(m.version!==1||!Array.isArray(m.items))throw Error();
+    const found=new Map();
+    for(const a of m.items){
+      const t=F.base.byId.get(a?.id);
+      if(!t||t.step!==0||a.platform!==t.r.platform||String(a.series_id)!==t.sid||Number(a.episode)!==t.ep||fnorm(a.title)!==fnorm(t.r.name))continue;
+      if(!/^[a-f0-9]{64}$/i.test(a.sha256)||!fnum(a.bytes)||!fnum(a.duration)||!fnum(a.width)||!fnum(a.height))continue;
+      found.set(t.id,{spec:fnum(a.width)+' × '+fnum(a.height)+' · '+(a.bytes/1e6).toFixed(1)+' MB'});
+    }
+    if(!found.size){F.verified.clear();F.demo.clear();F.step=0}
+    if(found.size){F.focus='';F.verified=found;F.demo.clear();F.step=1;F.level='all';S.pf='all';S.q='';F.showBatch=false}
+    F.notice='匹配 '+found.size+' 集，未匹配或已登记 '+(m.items.length-found.size)+' 项。只在本页对照，未上传、未执行。';
+  }catch{F.notice='无法识别核验单，请选用本机生成的 ready.json（不超过 8 MB）。'}
+  draw();
+});
+
 function draw(keep) {
   const old = [...document.querySelectorAll('.rail')].map(x => { const a = x.querySelector('.on'); return a && [a.offsetLeft, a.offsetWidth]; });
   hero();
-  const f = {todo, all:every, log, site:siteView}[S.view];
+  const f = {todo, flow:flowView, all:every, log, site:siteView}[S.view];
   const pos = keep && $('#q') ? $('#q').selectionStart : null;
   const html = rows ? f() : key && !err ? '' : '<p class="empty">打开密钥后显示。</p>';
   $('#main').innerHTML = !html || html.startsWith('<section class="sec') ? html : '<section class="sec"><div class="w">' + html + '</div></section>';
@@ -309,9 +517,10 @@ document.addEventListener('click', e => {
   point(e);
   const b = e.target.closest('button'); if (!b || b.closest('form')) return;
   const d = b.dataset;
+  if(flowAction(d))return;
   if (b.id === 'more') { S.n += 50; return draw(); }
   S.n = 30;
-  if (d.view) { if (scrollY > 60) scrollTo(0, 0); S.view = d.view; S.q = ''; } else if (d.kind) { S.kind = d.kind; S.lv = 'all'; if (S.st === 'off') S.st = 'todo'; } else if (d.pf) S.pf = d.pf; else if (d.lv) S.lv = d.lv; else if (d.st) S.st = d.st; else if (d.type) S.type = d.type;
+  if (d.view) { if (S.view==='flow'||d.view==='flow')S.pf='all'; if (scrollY > 60) scrollTo(0, 0); S.view = d.view; S.q = ''; } else if (d.kind) { S.kind = d.kind; S.lv = 'all'; if (S.st === 'off') S.st = 'todo'; } else if (d.pf) S.pf = d.pf; else if (d.lv) S.lv = d.lv; else if (d.st) S.st = d.st; else if (d.type) S.type = d.type;
   else if (d.go) { S.view = 'all'; S.st = d.go; S.q = ''; }
   draw();
 });
