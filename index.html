@@ -197,7 +197,7 @@ const kinds = () => '<div class="rail">' + Object.entries(KIND).map(o => '<butto
 const plat = cur => '<div class="rail">' + [['all','全部']].concat(Object.entries(PF)).map(o => '<button type="button" data-pf="' + o[0] + '" class="' + (o[0] === cur ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div>';
 
 function hero() {
-  const pk = rows ? rows.filter(isNow) : [], tg = sum(pk, r => r.gap), day = rows ? sum(raw.log.filter(r => r['時間'].slice(0, 10) === raw.today), r => Math.max(0, (Number(r['新已爬']) || 0) - (Number(r['原已爬']) || 0))) : 0, today = rows ? raw.today : '';
+  const pk = rows ? rows.filter(isNow) : [], tg = sum(pk, r => r.gap), day = rows ? gain(logRows().filter(r => r['時間'].slice(0, 10) === raw.today)) : 0, today = rows ? raw.today : '';
   const fresh2 = Object.values(site).filter(x => x && x.changes).flatMap(x => x.changes).filter(r => today && r['時間'].slice(0, 10) === today).length;
   const hint = {todo: !rows ? '今天要交的' : tg ? '<u>' + (nowDay() === raw.today ? '今日' : md(nowDay()) + ' ') + '</u>还剩 ' + num(tg) + ' 集' : pk.length ? '<u>' + (nowDay() === raw.today ? '今日' : md(nowDay()) + ' ') + '</u>都爬齐了' : '按热度排', all: !rows ? '每部爬到哪' : num(mine().filter(r => r.st === 'part' || r.st === 'none' || (isPick() && r.st === 'free')).length) + ' 部<u>没爬齐</u>', log: !rows ? '每天爬多少' : '<u>今天</u>新爬 ' + num(day) + ' 集', site: fresh2 ? '<u>今天</u>' + num(fresh2) + ' 笔<u>更新</u>' : '<u>两个网站的</u>新集数'};
   $('#nav').innerHTML = VIEWS.map(v => '<button type="button" data-view="' + v[0] + '"' + (S.view === v[0] ? ' class="on" aria-current="page"' : '') + '><svg viewBox="0 0 36 36" aria-hidden="true"><path d="' + GLYPH[v[0]] + '"/></svg><span>' + v[1] + '</span><small>' + hint[v[0]] + '</small></button>').join('');
@@ -254,13 +254,24 @@ function every() {
     + (list.length ? table(['剧名','平台','爬了多少','还剩','热度','后续进度','爬片表'], list.slice(0, S.n).map(r => [esc(r.name), PF[r.platform] || '', prog(r) + '<small>' + r.done + ' / ' + r.need + ' 集</small>', r.gap ? '<span class="r">' + r.gap + ' 集</span>' : r.st === 'full' ? '爬齐' : '', heat(r), r.st === 'free' ? '没登记' : r.stage === '待爬' ? '' : esc(r.stage) + (r.days ? '<br><small>停了 ' + r.days + ' 天</small>' : ''), link(r)])) + more(list.length) : '<p class="empty">没有符合的剧。</p>');
 }
 
-function log() {
+// 每日进展要看的记录：和目前选的片单、平台一致
+function logRows() {
   const picked = isPick() ? new Set(rows.filter(r => r.pick).map(r => r.platform + '|' + nk(r.name))) : null;
-  const a = raw.log.filter(r => (!picked || picked.has(r['平台'] + '|' + nk(r['劇名']))) && (S.pf === 'all' || r['平台'] === S.pf) && (!S.q || nk(r['劇名']).includes(nk(S.q)))), days = {};
+  return raw.log.filter(r => (!picked || picked.has(r['平台'] + '|' + nk(r['劇名']))) && (S.pf === 'all' || r['平台'] === S.pf));
+}
+// 真正多爬了几集：同一部剧当天的变动接起来看头尾，打错再改回来不会算进去
+function gain(a) {
+  const runs = [];
+  a.slice().reverse().forEach(r => { const k = r['平台'] + '|' + nk(r['劇名']), from = Number(r['原已爬']) || 0, to = Number(r['新已爬']) || 0, x = runs.find(v => v.k === k && v.to === from); if (x) x.to = to; else runs.push({k, from, to}); });
+  return sum(runs, x => Math.max(0, x.to - x.from));
+}
+
+function log() {
+  const a = logRows().filter(r => !S.q || nk(r['劇名']).includes(nk(S.q))), days = {};
   a.forEach(r => (days[r['時間'].slice(0, 10)] ||= []).push(r));
   const add = r => Math.max(0, (Number(r['新已爬']) || 0) - (Number(r['原已爬']) || 0));
   return '<div class="head"><h2>每日进展</h2><p>' + (isPick() ? '只看片单里的剧。' : '') + '每小时比对一次爬片表' + (raw.since ? '，从 ' + esc(raw.since) + ' 开始记录。' : '。') + '</p>' + search() + '</div>'
-    + (Object.keys(days).map(d => '<section class="day"><h3>' + d.slice(5).replace('-', '/') + ' 新爬 ' + num(sum(days[d], add)) + ' 集</h3>' + table(['剧名','平台','已爬集数','进度','时间'], days[d].slice(0, 200).map(r => [esc(r['劇名']), PF[r['平台']] || '', add(r) ? esc(r['原已爬'] || 0) + ' → <span class="r">' + esc(r['新已爬']) + '</span>' : esc(r['新已爬']), r['原階段'] === r['新階段'] ? esc(r['新階段']) : esc(r['原階段']) + ' → ' + esc(r['新階段']), esc(r['時間'].slice(11))])) + '</section>').join('') || '<p class="empty">还没有进展记录。同事在爬片表更新集数或进度后，下一次整点同步就会出现在这里。</p>');
+    + (Object.keys(days).map(d => '<section class="day"><h3>' + d.slice(5).replace('-', '/') + ' 新爬 ' + num(gain(days[d])) + ' 集</h3>' + table(['剧名','平台','已爬集数','进度','时间'], days[d].slice(0, 200).map(r => [esc(r['劇名']), PF[r['平台']] || '', add(r) ? esc(r['原已爬'] || 0) + ' → <span class="r">' + esc(r['新已爬']) + '</span>' : esc(r['新已爬']), r['原階段'] === r['新階段'] ? esc(r['新階段']) : esc(r['原階段']) + ' → ' + esc(r['新階段']), esc(r['時間'].slice(11))])) + '</section>').join('') || '<p class="empty">还没有进展记录。同事在爬片表更新集数或进度后，下一次整点同步就会出现在这里。</p>');
 }
 
 function siteView() {
