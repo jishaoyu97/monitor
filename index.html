@@ -129,6 +129,10 @@ thead{display:none}tr{display:grid;padding-block:14px;border-bottom:1px solid va
 .fplan{padding:14px}.fplan .fbar b{width:100%}}
 @media(max-width:500px){.fbar .rail{display:flex;width:100%}.fbar .rail button{flex:1;padding:6px 8px}.fbar{gap:9px}.fbar .fcta{padding-inline:13px}.fbar h2{font-size:25px}#nav button{flex-basis:104px}.frow{grid-template-columns:27px 1fr}.findex{font-size:17px}.fsteps span{font-size:14px}.fsteps{gap:4px}}
 .fsee{font:inherit;color:var(--live);text-decoration:underline;text-underline-offset:3px;padding:3px 4px}.fplan [data-planfile]{margin-top:12px}
+.mh{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:10px 25px;margin:15px 0 20px;font-size:16px;line-height:1.45}
+.mh div{padding-left:12px;border-left:2px solid #ffffff38}
+.mh small{display:block;color:var(--mute);font-size:14px;overflow-wrap:anywhere}.mh>small{grid-column:1/-1;font-size:13px}
+.mh span{margin-left:7px;font-weight:600;font-size:14px}.mhOK{color:var(--live)}.mhWarn{color:#ffbe77}
 </style></head><body>
 <div class="bg" aria-hidden="true"></div>
 <header class="w bar"><b>爬片监控台</b></header>
@@ -318,10 +322,36 @@ function siteView() {
   const a = want.flatMap(p => site[p].changes.map(r => ({...r, pf:p}))).sort((x, y) => x['時間'] < y['時間'] ? 1 : x['時間'] > y['時間'] ? -1 : 0), types = [...new Set(a.map(r => r['類型']))];
   const list = a.filter(r => (S.type === 'all' || r['類型'] === S.type) && (!S.q || nk(r['劇名']).includes(nk(S.q))));
   const got = r => { const m = map['short' + r.pf + '|' + nk(r['劇名'])]; return !m ? '' : m.st === 'free' ? '没登记' : m.gap > 0 ? '爬到 ' + m.done + '，<span class="r">剩 ' + m.gap + ' 集</span>' : '已爬齐'; };
-  return '<div class="head"><h2>网站更新</h2><p>' + want.map(p => PF[p] + ' ' + esc((site[p].lastRun || {})['時間'] || '')).join('，') + '</p>' + (rows ? '' : plat(S.pf)) + '</div><div class="head">' + chips([['all','全部']].concat(types.map(t => [t, TYPE[t] || t])), S.type, 'type') + search() + '</div>'
+  return '<div class="head"><h2>网站更新</h2>' + (rows ? '' : plat(S.pf)) + '</div>' + healthPanel(want) + '<div class="head">' + chips([['all','全部']].concat(types.map(t => [t, TYPE[t] || t])), S.type, 'type') + search() + '</div>'
     + (list.length ? table(['剧名','平台','更新','变化','时间'].concat(rows ? ['我们爬到'] : []), list.slice(0, S.n).map(r => [esc(r['劇名']), PF[r.pf], esc(TYPE[r['類型']] || r['類型']) + (/補記/.test(r['區塊'] || '') ? '<br><small>补记</small>' : ''), esc(r['變動前']) + (r['變動前'] ? ' → ' : '') + esc(r['變動後']), esc(r['時間'])].concat(rows ? [got(r)] : []))) + more(list.length) : '<p class="empty">没有符合的更新。</p>');
 }
 
+function scanState(last,now){
+  const value=String(last?.['時間']||'');
+  const time=/^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(value)?Date.parse(value.replace(' ','T')+':00+08:00'):NaN;
+  if(!Number.isFinite(time))return '来源时间缺失';
+  if(last['結果']!=='成功')return '来源未报告成功';
+  if(time-now>300000)return '来源时间超前';
+  return now-time>10800000?'超过 3 小时未更新':'';
+}
+function healthPanel(keys){
+  const local=typeof snapshot!=='undefined'?snapshot.health:null;
+  const now=Date.now(), report=local?.task;
+  const cards=keys.map(p=>{
+    const last=site[p]?.lastRun||{}, issue=scanState(last,now), rec=local?.[p];
+    const source=last['時間']||'未知', sync=last['同步時間']||'';
+    let text='来源 '+source+(sync?' · 同步 '+String(sync).slice(11,16):'');
+    if(rec){
+      if(rec.lastOK)text+=' · 本机成功 '+rec.lastOK.slice(5,16);
+      if(rec.attempt)text+=' · '+(rec.browser==='chromium'?'Chromium':'Chrome')+' 第 '+rec.attempt+'/4 次';
+      if(rec.state==='error'||rec.state==='retrying')text+=' · '+(rec.reason||'等待重试');
+    }
+    const msg=rec?.state==='error'?'本机失败':rec?.state==='retrying'?'重试中':issue;
+    return '<div><strong>'+esc(PF[p])+'</strong> <span class="'+(msg?'mhWarn':'mhOK')+'">'+esc(msg||'正常')+'</span><small>'+esc(text)+'</small></div>';
+  });
+  const notice=report?.state==='waiting'?' · 等待 Mac 完整唤醒':report?.state==='error'?' · 本机：'+(report.reason||'上次同步异常'):'';
+  return '<section class="mh" aria-label="来源同步状态">'+cards.join('')+'<small>台北时间 · '+(local?'本机快照，重开最新文件查看变化':'按本页读取的数据判断，刷新页面可重查')+esc(notice)+'</small></section>';
+}
 // 制作流程：只有已有的只读接口；试排和本机核验在当前标签页内生效。
 const F = {step:0,level:'all',demo:new Map(),verified:new Map(),notice:'',focus:'',base:null,showBatch:false,take:3};
 const FSTEPS = ['待下载','去水印','上字幕','上水印','存媒资库','存 NAS','归档完成'];
@@ -411,6 +441,7 @@ function flowHero(){
   const state=F.demo.size?'模拟中 · '+F.demo.size+' 项':'预览模式';
   return '<div class="fbar"><h1>制作流程</h1><span class="fmode">'+state+'</span>'+plat(S.pf)+'</div>'+
    '<p class="fsub">'+esc(raw.today)+'　'+(n?'今日还缺 <b>'+n+' 集</b>':nowDay()===raw.today?'今日无待下载集数':'今日片单尚未发布')+'。只读核对，不会自动下载、扣币、启动工作台或回写。'+(raw.tg?.stale?' <b>片单同步已过期。</b>':'')+'</p>'+
+   healthPanel(S.pf==='all'?Object.keys(PF):[S.pf])+
    '<div class="fsteps" aria-label="制作环节">'+FSTEPS.map((s,i)=>'<button data-step="'+i+'" aria-pressed="'+(F.step===i)+'"><span>'+s+'</span><strong>'+counts[i]+'</strong> '+(i?'项':'集')+'</button>').join('')+'</div>'+
    '<div class="fbar ffoot"><span>工作台：去水印、上字幕、上水印。归档：媒资库和 NAS 分开核对。</span>'+
    '<button class="fx" data-read="1">读入本机核验单'+(F.verified.size?' · '+F.verified.size:'')+'</button><input hidden type="file" id="fload" accept=".json,application/json">'+
