@@ -124,6 +124,10 @@ thead{display:none}tr{display:grid;padding-block:14px;border-bottom:1px solid va
 .trial #trTools{border-top:1px solid #ffffff20;padding-top:12px}
 .trTools span{font-size:13px;flex-basis:100%}.trList .trTask{padding-bottom:4px}.trList .trLine{padding-right:8px}
 @media(max-width:880px){.trPick input{width:24px;height:24px}.trTools label{width:100%}}
+
+.trial .trHint{font-size:15px;padding:9px 12px;border-radius:9px;background:#ffffff08}
+.trial .trGo,.trial .trReceipt{color:var(--live)}.trial .trOff{color:#ffce8b}.trial .trCheck{color:#b7d8ff;font-weight:bold;font-variant-numeric:tabular-nums}
+.trial .trReceipt{font-size:14px;overflow-wrap:anywhere;margin-top:7px;font-variant-numeric:tabular-nums}
 /* 制作流程：沿用银黑导航；高亮状态与页面动作分开 */
 #nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 #nav button{padding:14px;column-gap:12px}
@@ -360,7 +364,7 @@ function siteView() {
 // Isolated rehearsal: no links, credentials, sheet writes or real episode transfers.
 const TR_STEPS=['模拟接片','去水印','上字幕','加水印','成片核验','模拟入库','模拟 NAS'];
 const TR_MAX=8;
-const TR={chosen:new Set(),jobs:[],busy:false,halt:false,fail:-1,notice:'',mode:'browser',paired:false,connecting:false};
+const TR={chosen:new Set(),jobs:[],busy:false,halt:false,fail:-1,notice:'',mode:typeof snapshot==='undefined'?'off':'browser',paired:false,connecting:false};
 const trVisible=()=>fscope().filter(t=>!fstep(t)&&fmatch(t));
 const trEligible=()=>F.base.list.filter(t=>TR.chosen.has(t.id)&&!fstep(t));
 const trLabel=t=>PF[t.r.platform]+' · '+t.r.name+' '+fep(t.ep);
@@ -384,13 +388,17 @@ function trBar(){
   if(!$('#trBar')||!F.base)return;
   for(const id of TR.chosen){const t=F.base.byId.get(id);if(!t||fstep(t))TR.chosen.delete(id)}
   const chosen=trEligible(),n=chosen.length,a=trVisible(),hidden=n-chosen.filter(t=>a.includes(t)).length;
+  const desktop=typeof trPair==='function',off=TR.mode==='off';
+  const connect=desktop&&!TR.paired?trBtn('link',TR.connecting?'等待 Mac 確認…':'連接智影',TR.busy||TR.connecting,true):'';
+  const preview=TR.hasSample?trBtn('sample','預覽最近的智影成片',TR.busy||TR.connecting):'';
+  const label=TR.mcp?'送智影跑假片':off?'請先連接智影':TR.mode==='browser'?'瀏覽器示範':'FFmpeg 模擬';
   $('#trBar').innerHTML='<strong>假片测试台</strong><span class="trCount">已选 '+n+' / '+TR_MAX+' 集'+(hidden?' · 筛选外 '+hidden:'')+'</span>'+
-  '<div class="trActions">'+trBtn('top','勾选前 3 集',TR.busy||!a.length)+trBtn('clear','清空勾选',TR.busy||!TR.chosen.size)+
-  (TR.busy?trBtn('stop',TR.halt?'等待本集完成':'暂停后续',TR.halt):trBtn('run','一键跑假片'+(n?' · '+n+' 集':''),!n,true))+'</div>';
+  '<div class="trActions">'+connect+preview+trBtn('top','勾选前 3 集',TR.busy||!a.length)+trBtn('clear','清空勾选',TR.busy||!TR.chosen.size)+
+  (TR.busy?trBtn('stop',TR.halt?'等待本集完成':'暂停后续',TR.halt):(off?'':trBtn('run',label+(n?' · '+n+' 集':''),!n||TR.connecting,true)))+'</div>';
   for(const box of document.querySelectorAll('[data-trid]')){
     box.checked=TR.chosen.has(box.dataset.trid);box.disabled=TR.busy;
   }
-  for(const e of document.querySelectorAll('#trTools button,#trTools input,#trTools select'))e.disabled=TR.busy;
+  for(const e of document.querySelectorAll('#trTools button,#trTools input,#trTools select'))e.disabled=TR.busy||TR.connecting;
   const details=$('#trOptions');
   if(details)details.ontoggle=()=>{$('#trTools').style.display=details.open?'flex':'none'};
   trPaint();
@@ -400,8 +408,8 @@ function trPaint(){
   const jobs=TR.jobs,complete=jobs.filter(j=>j.state==='done').length,errors=jobs.filter(j=>j.state==='error').length;
   const progress=jobs.reduce((s,j)=>s+j.parts.reduce((n,v)=>n+v,0),0);
   const active=jobs.find(j=>j.state==='busy');
-  const text=(TR.mode==='browser'?'浏览器制片 · 本机浏览器存储':'本机执行 · '+TR.engine)+(TR.fail>=0?' · 首集将模拟「'+TR_STEPS[TR.fail]+'」失败':'');
-  $('#trNotice').innerHTML='<div class="trHint">'+esc(text)+'</div>'+(TR.notice?'<div class="trError">'+esc(TR.notice)+'</div>':'')+
+  const text=(TR.connecting?(TR.confirm?'比對碼 '+TR.confirm+'　請在 Mac 視窗確認數字相同，再按「允許」。':'正在核對智影和黃果水印…'):TR.mode==='off'?'尚未連接智影。先按「連接智影」，再勾選要測試的集數。':TR.mcp?'智影已連接 · 黃果 APP 影集版　浮動 20% ＋ 右上輪播 100%':TR.mode==='browser'?'瀏覽器示範 · 只有 LAB 標誌，不會送進智影':'FFmpeg 模擬 · 不會送進智影')+(TR.fail>=0?' · 首集将模拟「'+TR_STEPS[TR.fail]+'」失败':'');
+  $('#trNotice').innerHTML='<div class="trHint '+(TR.mcp?'trGo':TR.connecting?'trCheck':'trOff')+'">'+esc(text)+'</div>'+(TR.notice?'<div class="trError">'+esc(TR.notice)+'</div>':'')+
   (jobs.length?'<div class="trState"><b>本批 '+Math.floor(progress/(jobs.length*7))+'%　完成 '+complete+'/'+jobs.length+'　异常 '+errors+'</b><span>'+
   (active?'第 '+(active.i+1)+' 集 · '+TR_STEPS[active.at]:TR.busy?'处理中':jobs.some(j=>j.state==='wait')?'已暂停':errors?'有异常，点重试可重新制片':'本批已完成')+'</span>'+
   (!TR.busy&&jobs.some(j=>j.state==='wait')?trBtn('resume','继续本批'):'')+'</div>':'');
@@ -411,7 +419,7 @@ function trPaint(){
     return '<div class="trTask"><div class="trLine"><strong>'+esc(trName(j))+'</strong><span>'+esc(j.via||'')+'</span><span class="'+(done?'trDone':err?'trFail':'')+'">'+label+' · '+Math.floor(j.parts.reduce((n,v)=>n+v,0)/7)+'%</span>'+
     (err?trBtn('retry'+j.i,'重试本集',TR.busy):'')+
     (done&&j.url?trBtn('view'+j.i,'预览假片')+'<a class="fx" href="'+esc(j.url)+'" download="LAB-'+(j.i+1)+'.'+j.ext+'" target="_self">保存假片</a>':'')+
-    '</div><div class="trSteps">'+TR_STEPS.map((name,i)=>{
+    '</div>'+(j.job?'<div class="trReceipt">智影任務 #'+esc(j.job)+(done&&j.proof?'　角標 180/180 幀 · 浮動水印已核對 · 字幕 165 幀':'')+'</div>':'')+'<div class="trSteps">'+TR_STEPS.map((name,i)=>{
       const v=j.parts[i],fail=err&&j.at===i,run=j.state==='busy'&&j.at===i;
       return '<div class="'+(fail?'bad':v===100?'ok':run?'on':'')+'"><i style="--at:'+v+'%"></i>'+name+'<em>'+(fail?'异常':v===100?'✓ 完成':run?v+'%':'等待')+'</em></div>';
     }).join('')+'</div>'+(err?'<div class="trError" role="alert">'+esc(TR_STEPS[j.at]+'：'+j.error)+'</div>':'')+'</div>';
@@ -425,13 +433,14 @@ function trTick(j,i,value){
 function trJob(t,i){return {key:t.id,i,parts:Array(7).fill(0),state:'wait',at:0,error:'',url:'',ext:'webm'}}
 async function trRun(pending,inject=-1){
   if(TR.connecting||TR.busy||!pending.length)return;
+  if(TR.mode==='off'){TR.notice='請先連接智影。';trBar();return}
   TR.busy=true;TR.halt=false;TR.notice='';TR.fail=-1;
   if($('#trInject'))$('#trInject').value='-1';
   const mode=TR.mode;trBar();
   try{
     for(const j of pending){
       if(TR.halt)break;
-      j.via=mode==='browser'?'浏览器':TR.engine;j.state='busy';j.at=0;j.parts.fill(0);j.error='';trPaint();
+      j.job='';j.proof=null;j.via=mode==='browser'?'浏览器':TR.engine;j.state='busy';j.at=0;j.parts.fill(0);j.error='';trPaint();
       const list=$('#trList');if(list){const el=list.children[j.i];if(el)list.scrollTop=el.offsetTop-list.children[0].offsetTop}
       try{
         const fault=j===pending[0]?inject:-1;
@@ -441,20 +450,21 @@ async function trRun(pending,inject=-1){
         j.parts.fill(100);j.state='done';
       }catch(e){
         j.state='error';
+        if(mode==='desktop'&&/未連上本機|配對已失效|智影工作台连接/.test(e.message||'')){trReset();TR.halt=true;TR.notice='連線中斷，已暫停後續任務，不會切換為示範。'}
         const msg=e.name==='QuotaExceededError'?'浏览器存储已满，请释放空间后重试。':e.name==='SecurityError'?'无法使用本机存储，请在普通窗口重试。':e.message;
         j.error=String(msg||'处理失败，请重试。').slice(0,160);
       }
       trPaint();
     }
-  }finally{TR.busy=false;trBar()}
+  }finally{TR.busy=false;if(mode==='desktop'&&!TR.paired)draw(true);else trBar()}
 }
 function trPreview(j){
   if(!j?.url)return;
   const dlg=document.createElement('dialog');dlg.className='trMovie';
-  dlg.innerHTML='<div class="fbar"><strong>假片预览 · '+esc(trName(j))+'</strong><button class="fx" type="button">关闭预览</button></div><video playsinline muted autoplay controls></video>';
+  dlg.innerHTML='<div class="fbar"><strong>假片预览 · '+esc(j.sample?'智影任務 #'+j.sample:trName(j))+'</strong><button class="fx" type="button">关闭预览</button></div><video playsinline muted autoplay controls></video>';
   const v=dlg.querySelector('video');v.src=j.url;
   dlg.querySelector('button').onclick=()=>dlg.close();
-  dlg.onclose=()=>{v.pause();v.removeAttribute('src');dlg.remove()};
+  dlg.onclose=()=>{v.pause();v.removeAttribute('src');if(j.sample)URL.revokeObjectURL(j.url);dlg.remove()};
   document.body.appendChild(dlg);dlg.showModal();
 }
 window.addEventListener('beforeunload',e=>{if(TR.busy){e.preventDefault();e.returnValue=''}});
@@ -463,6 +473,8 @@ function trAction(code){
   if(code==='stop'){TR.halt=true;trBar();return}
   if(TR.busy||TR.connecting)return;
   TR.notice='';
+  if(code==='sample'&&typeof trShowSample==='function'){trShowSample();return}
+  if(TR.mode==='off'&&/^(run|resume|retry)/.test(code)){TR.notice='請先連接智影。';trBar();return}
   if(code==='clear')TR.chosen.clear();
   else if(code==='top')TR.chosen=new Set(trVisible().slice(0,3).map(t=>t.id));
   else if(code==='run'){
@@ -472,7 +484,7 @@ function trAction(code){
   }else if(code.startsWith('retry')){
     const j=TR.jobs[Number(code.slice(5))];if(j?.state==='error')trRun([j]);return;
   }else if(code==='resume'){trRun(TR.jobs.filter(j=>j.state==='wait'));return}
-  else if(code==='pair'||code==='unpair'){trPair(code);return}
+  else if(['pair','unpair','link','demo'].includes(code)&&typeof trPair==='function'){trPair(code);return}
   trBar();
 }
 document.addEventListener('change',e=>{
@@ -613,46 +625,81 @@ async function trBrowser(j,inject){
   return result;
 }
 // Optional, explicit, session-only pairing. Never transmit episode IDs, paths, or the monitor key.
-let trPass='';
+let trPass='',trSample=null;
 function trPairBox(){
-  return TR.paired?trBtn('unpair','断开本机'):'<input type="password" autocomplete="off" id="trPass" aria-label="本机假片配对码" placeholder="本机假片配对码" maxlength="24">'+trBtn('pair','连接本机')+'<span>可选：运行本机「连接线上监控台」后粘贴临时配对码。不要填工作台令牌。</span>';
+  if(TR.paired)return trBtn('unpair','斷開本機連線');
+  return '<input type="password" autocomplete="off" id="trPass" aria-label="本機假片配對碼" placeholder="備用配對碼" maxlength="24">'+trBtn('pair','手動配對')+'<span>只填本機程式提供的 24 位臨時碼，勿填智影權杖。</span>'+trBtn('demo','只試瀏覽器示範（無黃果水印）');
 }
 async function trRpc(op,data,pass=trPass){
-  const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),12000);
+  const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),op==='link'?47000:15000);
   try{
     const r=await fetch('http://127.0.0.1:18765/trial/'+op,{method:'POST',redirect:'error',credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:ac.signal,
       headers:{'Content-Type':'application/json','X-Trial-Pair':pass},body:JSON.stringify(data)});
-    if(!r.ok)throw Error(r.status===403?'配对已失效，请重新配对。':r.status===409?'本机仍有任务在运行，稍后重试。':r.status===429?'测试额度已满，请重新开启本机测试服务。':'本机请求被拒绝，检查测试服务。');
+    if(!r.ok)throw Error(r.status===403?(op==='link'?'本機未允許配對或已逾時，請再按「連接智影」。':'配對已失效，請重新連接。'):r.status===409?'本機正在製片，請稍後再試。':r.status===422?'請在智影載入黃果 APP 影集總預設後重新連接。':r.status===503?'智影未就緒，請檢查 Agent 連線和 FFmpeg。':r.status===429?(op==='link'?'請隔 10 秒再試。':'測試額度已滿，請重新開啟本機測試服務。'):'本機拒絕請求，請檢查測試程式版本。');
     return op==='film'?await r.blob():await r.json();
   }catch(e){
-    if(e.name==='AbortError'||e instanceof TypeError)throw Error('无法连接本机。请检查本机测试服务与浏览器的本地网络权限。');
+    if(e.name==='AbortError'||e instanceof TypeError)throw Error('未連上本機。請在同一台 Mac 開啟智影和「连接线上监控台.command」，並允許瀏覽器存取本機網路。');
     throw e;
   }finally{clearTimeout(timer)}
 }
+function trReset(){
+  trPass='';TR.paired=false;TR.mode='off';TR.engine='';TR.hasSample=false;TR.mcp=false;trSample=null;
+}
+function trProof(r){
+  const p=r?.proof;
+  return r?.state==='done'&&/^[0-9a-f]{16}$/.test(r.job)&&p?.frames===180&&p.watermark_frames===180&&p.float_matches>=135&&p.float_positions>=45&&p.subtitle_frames===165;
+}
 async function trPair(code){
   if(TR.busy||TR.connecting)return;
-  if(code==='unpair'){trPass='';TR.mode='browser';TR.paired=false;TR.notice='';draw();return}
-  const field=$('#trPass'),pin=field?.value.trim()||'';if(field)field.value='';
-  if(!/^[A-Za-z0-9_-]{24}$/.test(pin)){TR.notice='需要 24 位临时配对码。不要输入工作台令牌。';trBar();return}
-  TR.connecting=true;TR.notice='连接本机测试服务…';trBar();
+  trReset();
+  if(code==='unpair'||code==='demo'){if(code==='demo')TR.mode='browser';TR.notice='';draw(true);return}
+  const field=$('#trPass');let pin=field?.value.trim()||'';if(field)field.value='';
+  TR.connecting=true;TR.notice='';trBar();
   try{
+    if(code==='link'){
+      const check=String(crypto.getRandomValues(new Uint32Array(1))[0]%1000000).padStart(6,'0');
+      TR.confirm=check;trPaint();
+      const reply=await trRpc('link',{code:check},'request');pin=reply.passcode;
+    }
+    if(!/^[A-Za-z0-9_-]{24}$/.test(pin))throw Error('需要 24 位臨時配對碼。勿輸入智影權杖。');
+    TR.confirm='';trPaint();
     const r=await trRpc('pair',{},pin);
-    if(!['mcp','ffmpeg'].includes(r.engine)||r.fixtureOnly!==true)throw Error('未检测到假片专用服务');
-    TR.engine=r.engine==='mcp'?'智影工作台':'FFmpeg 模拟';
+    if(!['mcp','ffmpeg'].includes(r.engine)||r.fixtureOnly!==true)throw Error('未偵測到假片專用服務。');
+    if(code==='link'&&r.engine!=='mcp')throw Error('只連到模擬器，請以智影模式重開本機程式。');
+    if(r.engine==='mcp'&&r.brand!=='double-v1')throw Error('本機版本未支援黃果雙水印，請重啟連線程式。');
+    TR.mcp=r.engine==='mcp';TR.engine=TR.mcp?'智影工作台':'FFmpeg 模擬（非智影）';
+    if(TR.mcp&&trProof(r.sample)&&/^[0-9a-f]{24}$/.test(r.sample.id)){trSample=r.sample;TR.hasSample=true}
     trPass=pin;TR.paired=true;TR.mode='desktop';TR.notice='';
   }catch(e){TR.notice=e.message}
-  finally{TR.connecting=false;if(TR.paired)draw();else trBar()}
+  finally{TR.confirm='';TR.connecting=false;draw(true)}
+}
+async function trShowSample(){
+  if(!TR.paired||!trSample||TR.busy||TR.connecting)return;
+  const info=trSample;
+  try{
+    const film=await trRpc('film',{id:info.id});
+    if(!film.size||film.type!=='video/mp4'||info!==trSample)throw Error('無法取得本機成片。');
+    trPreview({url:URL.createObjectURL(film),sample:info.job});
+  }catch(e){TR.notice=e.message;trPaint()}
 }
 async function trLocal(j,fault){
+  if(!TR.paired||!trPass)throw Error('尚未連接智影。');
   const id=Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('');
   let r=await trRpc('begin',{id,fault});
   for(let i=0;i<1000;i++){
+    if(/^[0-9a-f]{16}$/.test(r.job))j.job=r.job;
     trTick(j,r.step,r.percent);
-    if(r.state==='error')throw Error(r.message||'本机未完成，请重试。');
-    if(r.state==='done')return trRpc('film',{id});
+    if(r.state==='error')throw Error(r.message||'本機未完成，請重試。');
+    if(r.state==='done'){
+      if(TR.mcp&&!trProof(r))throw Error('缺少智影任務編號或雙水印核驗紀錄。');
+      const blob=await trRpc('film',{id});
+      if(blob.type!=='video/mp4'||!blob.size)throw Error('未取得本機 MP4。');
+      if(TR.mcp){j.proof=r.proof;trSample={id,...r};TR.hasSample=true}
+      return blob;
+    }
     await trWait(300);r=await trRpc('poll',{id});
   }
-  throw Error('本机任务等待超时，请检查本机终端。');
+  throw Error('本機任務等候逾時，請檢查本機終端。');
 }
 function scanState(last,now){
   const value=String(last?.['時間']||'');
