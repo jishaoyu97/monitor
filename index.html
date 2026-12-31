@@ -3,7 +3,7 @@
 <title>监控台</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; media-src blob:; connect-src http://127.0.0.1:18765 https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; media-src blob:; connect-src http://127.0.0.1:18765 http://127.0.0.1:18766 https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#0b0c0e"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="监控台"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,500;100,600;100,700;125,800;125,900&family=Noto+Sans+SC:wght@900&display=swap" rel="stylesheet">
@@ -134,6 +134,8 @@ thead{display:none}tr{display:grid;padding-block:14px;border-bottom:1px solid va
 .trSteps .trSkipped{color:#b3c3e4}.trStages .fx[aria-pressed=true]{color:var(--live);border-color:var(--live);background:#b6ed5e10}
 @media(max-width:1050px){.trSteps{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:540px){.trSteps{grid-template-columns:repeat(2,1fr)}.trStages{gap:6px}.trStages .fx{font-size:14px;padding:6px 9px}}
+.oneBox{border-color:#83c3ff66;background:#121b24}.oneBox .trCount{color:#b2dcff}.oneSteps{grid-template-columns:repeat(7,minmax(0,1fr))}.oneBox .trActions{margin-left:auto}
+@media(max-width:900px){.oneSteps{grid-template-columns:repeat(4,1fr)}}@media(max-width:500px){.oneSteps{grid-template-columns:repeat(2,1fr)}}
 /* 制作流程：沿用银黑导航；高亮状态与页面动作分开 */
 #nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 #nav button{padding:14px;column-gap:12px}
@@ -383,7 +385,7 @@ function trCheckbox(t,i){
   return '<label class="trPick"><input type="checkbox" data-trid="'+esc(t.id)+'" aria-label="勾选 '+esc(trLabel(t))+'" '+(TR.chosen.has(t.id)?'checked ':'')+(TR.busy?'disabled':'')+'><span>'+String(i+1).padStart(2,'0')+'</span></label>';
 }
 function trCard(){
-  return '<section class="trial" aria-label="假片测试台"><div id="trBar" class="trBar"></div>'+
+  return (typeof oneBox==='function'?oneBox():'')+'<section class="trial" aria-label="假片测试台"><div id="trBar" class="trBar"></div>'+
   '<div class="trInputs"><label>假片來源 <select id="trSource">'+Object.entries(TR_VARIANTS).filter(([k])=>k!=='track'||TR.mode!=='browser').map(([k,label])=>'<option value="'+k+'" '+(k===TR.source?'selected':'')+'>'+label+'</option>').join('')+'</select></label><span>先去水印，再查字幕。沒有字幕才補，核驗成片後才歸檔。</span></div>'+
   '<div class="trFoot"><span>只用假片。不下載真片、不扣幣、不寫正式庫。勾選兩集可比較有無字幕的處理。</span>'+
   '<details id="trOptions"><summary>测试设置</summary></details></div>'+
@@ -396,6 +398,7 @@ function trBtn(code,title,disabled=false,primary=false){
 function trBar(){
   if(!$('#trBar')||!F.base)return;
   for(const id of TR.chosen){const t=F.base.byId.get(id);if(!t||fstep(t))TR.chosen.delete(id)}
+  if(typeof onePaint==='function')onePaint();
   const chosen=trEligible(),n=chosen.length,a=trVisible(),hidden=n-chosen.filter(t=>a.includes(t)).length;
   const desktop=typeof trPair==='function',off=TR.mode==='off';
   const connect=desktop&&!TR.paired?trBtn('link',TR.connecting?'等待 Mac 確認…':'連接智影',TR.busy||TR.connecting,true):'';
@@ -780,6 +783,46 @@ function trStageViewer(dlg,v,j){
   v.before(bar,hint);
   return ()=>{closed=true;v.onloadedmetadata=null;for(const [key,url] of urls)if(key!=='final')URL.revokeObjectURL(url)};
 }
+// A single, local, operator-staged episode. No real URLs, credentials or footage on this site.
+const ONE={cap:'',offer:'',state:'',note:'',step:0,percent:0,err:'',lock:false,timer:0,job:'',title:''};
+const ONE_STEPS=['下載','核對原片','去水印','保留或補字幕','字幕檢查','智影加水印','成片核驗'];
+function oneBox(){
+ return '<section class="trial oneBox" aria-label="黃果單集實測"><div id="oneView"></div></section>';
+}
+function onePaint(){
+ const el=$('#oneView');if(!el)return;
+ const o=ONE,active=o.state==='running',idle=o.state==='ready',review=o.state==='review',done=o.state==='done';
+ const t=F.base?.byId.get(o.offer),chosen=TR.chosen.size===1&&TR.chosen.has(o.offer);
+ const label=t?trLabel(t):o.title;
+ const btn=(id,s,disabled=false)=>'<button class="fcta" data-one="'+id+'" '+(disabled||o.lock?'disabled':'')+'>'+s+'</button>';
+ el.innerHTML='<div class="trBar"><strong>黃果 · 單集實測</strong><span class="trCount">'+esc(label||'僅限本機已核對的免費集數')+'</span><div class="trActions">'+
+ (!o.cap?btn('connect','連接單集測試'):idle?((t&&!chosen)?btn('pick','只選這一集'):btn('start','下載並處理這一集',!chosen||TR.busy)):review?btn('continue','檢查後繼續',TR.busy):'')+
+ (o.cap?btn('query','更新進度'):'')+'</div></div>'+
+ '<div class="trDetail">單集任務獨立於下方假片測試。不扣幣、不寫正式片單、不歸檔。影片留在本機。</div>'+
+ (o.cap?'<div class="trSteps oneSteps">'+ONE_STEPS.map((name,i)=>{
+ const ok=done||i<o.step,now=i===o.step&&!done,fail=now&&o.state==='error',p=ok?100:now?o.percent:0;
+ return '<div class="'+(ok?'ok':fail?'bad':now?'on':'')+'"><i style="--at:'+p+'%"></i>'+name+'<em>'+(ok?'✓ 完成':fail?'已停止':now&&review?'待複核':now&&active?p+'%':'等待')+'</em></div>'}).join('')+'</div>':'')+
+ '<div role="status" class="'+(o.err||o.state==='error'?'trError':'trReceipt')+'">'+esc(o.err||o.note)+(o.job?' · 智影 #'+esc(o.job):'')+'</div>';
+}
+async function oneAction(op){
+ const o=ONE;if(o.lock)return;
+ clearTimeout(o.timer);
+ if(op==='pick'){if(!TR.busy&&F.base?.byId.has(o.offer))TR.chosen=new Set([o.offer]);trBar();return}
+ if(op==='start'&&(!o.cap||TR.busy||TR.chosen.size!==1||!TR.chosen.has(o.offer)))return;
+ if(!['connect','start','query','continue'].includes(op))return;
+ o.lock=true;o.err='';
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),10000);
+ try{
+ const res=await fetch('http://127.0.0.1:18766/one/'+op,{method:'POST',body:JSON.stringify(op==='connect'?{}:{id:o.offer}),signal:controller.signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',headers:{'Content-Type':'application/json','X-Episode-Session':o.cap||'connect'}});
+ if(!res.ok){if(res.status===403){o.cap='';o.offer=''}throw Error('單集連線已失效，請重新連接本機。')}
+ const r=await res.json();
+ if(!/^huangguo:[0-9]+:[0-9]+$/.test(r.id)||!Number.isInteger(r.step)||r.step<0||r.step>=ONE_STEPS.length)throw Error('本機回覆格式不符。');
+ if(op==='connect'){o.cap=r.cap;o.offer=r.id}
+ if(o.offer!==r.id)throw Error('目標不一致，請重連。');
+ Object.assign(o,{title:r.title,state:r.state,step:r.step,percent:Math.min(100,Math.max(0,Math.floor(r.percent)||0)),note:r.note,job:r.job||''});
+ }catch(e){o.err=e instanceof TypeError||e.name==='AbortError'?'未連上本機單集程式。請檢查程式與瀏覽器權限，未啟動其他任務。':e.message}
+ finally{clearTimeout(timeout);o.lock=false;onePaint();if(o.state==='running'&&o.cap&&!o.err)o.timer=setTimeout(()=>oneAction('query'),2000)}
+}
 function scanState(last,now){
   const value=String(last?.['時間']||'');
   const time=/^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(value)?Date.parse(value.replace(' ','T')+':00+08:00'):NaN;
@@ -939,6 +982,7 @@ function flowAction(d){
   }
   if(d.view==='flow'){F.step=0;F.level='all';F.showBatch=false;return false}
   if(S.view!=='flow')return false;
+  if(d.one&&typeof oneAction==='function'){oneAction(d.one);return true}
   if(d.tr){trAction(d.tr);return true}
   if(d.planfile){planFile();return true}
   if(d.read){$('#fload')?.click();return true}
