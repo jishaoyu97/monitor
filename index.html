@@ -3,7 +3,7 @@
 <title>监控台</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; media-src blob:; connect-src http://127.0.0.1:18765 http://127.0.0.1:18766 https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; media-src blob:; connect-src http://127.0.0.1:18765 http://127.0.0.1:18766 http://127.0.0.1:18767 https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#0b0c0e"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="监控台"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,500;100,600;100,700;125,800;125,900&family=Noto+Sans+SC:wght@900&display=swap" rel="stylesheet">
@@ -172,6 +172,18 @@ thead{display:none}tr{display:grid;padding-block:14px;border-bottom:1px solid va
 .fplan{padding:14px}.fplan .fbar b{width:100%}}
 @media(max-width:500px){.fbar .rail{display:flex;width:100%}.fbar .rail button{flex:1;padding:6px 8px}.fbar{gap:9px}.fbar .fcta{padding-inline:13px}.fbar h2{font-size:25px}#nav button{flex-basis:104px}.frow{grid-template-columns:27px 1fr}.findex{font-size:17px}.fsteps span{font-size:14px}.fsteps{gap:4px}}
 .fsee{font:inherit;color:var(--live);text-decoration:underline;text-underline-offset:3px;padding:3px 4px}.fplan [data-planfile]{margin-top:12px}
+#pipe{background:#121914;border-color:#637d47;padding:20px;margin-block:18px}
+#pipe .trActions{margin-left:auto}#pipe .fcta:not(:disabled){background:var(--live);color:#101410}
+.pipePick,.pipeMeta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;margin:14px 0 10px;font-size:16px}
+.pipePick label{display:flex;align-items:center;gap:9px;cursor:pointer}
+.pipePick input{width:19px;height:19px;accent-color:var(--live)}
+.pipePick select{font:inherit;color:inherit;background:#151a1a;border:1px solid var(--line);padding:7px;border-radius:7px}
+.pipeMeta{font-size:14px;color:#c2ccd2;font-variant-numeric:tabular-nums}
+.pipeSteps{grid-template-columns:repeat(9,minmax(0,1fr))}
+#pipePreview video{width:min(760px,100%);display:block;margin:16px 0 10px;background:#000;border-radius:9px}
+.legacyFlow>summary{cursor:pointer;font-size:14px;color:var(--mute);margin-bottom:12px}
+@media(max-width:1070px){.pipeSteps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){#pipe .trActions{margin:0;width:100%}#pipe{padding:13px}.pipePick label{font-size:14px}.pipeSteps div{font-size:13px}}
 .mh{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:10px 25px;margin:15px 0 20px;font-size:16px;line-height:1.45}
 .mh div{padding-left:12px;border-left:2px solid #ffffff38}
 .mh small{display:block;color:var(--mute);font-size:14px;overflow-wrap:anywhere}.mh>small{grid-column:1/-1;font-size:13px}
@@ -385,12 +397,12 @@ function trCheckbox(t,i){
   return '<label class="trPick"><input type="checkbox" data-trid="'+esc(t.id)+'" aria-label="勾选 '+esc(trLabel(t))+'" '+(TR.chosen.has(t.id)?'checked ':'')+(TR.busy?'disabled':'')+'><span>'+String(i+1).padStart(2,'0')+'</span></label>';
 }
 function trCard(){
-  return (typeof oneBox==='function'?oneBox():'')+'<section class="trial" aria-label="假片测试台"><div id="trBar" class="trBar"></div>'+
+  return (typeof pipeBox==='function'?pipeBox():'')+'<details class="legacyFlow" '+(TR.jobs.length?'open':'')+'><summary>其他測試：舊版逐步確認／假片</summary>'+(typeof oneBox==='function'?oneBox():'')+'<section class="trial" aria-label="假片测试台"><div id="trBar" class="trBar"></div>'+
   '<div class="trInputs"><label>假片來源 <select id="trSource">'+Object.entries(TR_VARIANTS).filter(([k])=>k!=='track'||TR.mode!=='browser').map(([k,label])=>'<option value="'+k+'" '+(k===TR.source?'selected':'')+'>'+label+'</option>').join('')+'</select></label><span>先去水印，再查字幕。沒有字幕才補，核驗成片後才歸檔。</span></div>'+
   '<div class="trFoot"><span>只用假片。不下載真片、不扣幣、不寫正式庫。勾選兩集可比較有無字幕的處理。</span>'+
   '<details id="trOptions"><summary>测试设置</summary></details></div>'+
   '<div class="trTools" id="trTools" style="display:none"><label>首集故障演练 <select id="trInject"><option value="-1">不注入故障</option>'+TR_STEPS.map((s,i)=>'<option '+(TR.fail===i?'selected':'')+' value="'+i+'">'+s+'</option>').join('')+'</select></label>'+trPairBox()+'</div>'+
-  '<div id="trNotice" role="status" aria-live="polite"></div><div class="trList" id="trList"></div></section>';
+  '<div id="trNotice" role="status" aria-live="polite"></div><div class="trList" id="trList"></div></section></details>';
 }
 function trBtn(code,title,disabled=false,primary=false){
   return '<button type="button" data-tr="'+code+'" class="'+(primary?'fcta':'fx')+'" '+(disabled?'disabled':'')+'>'+title+'</button>';
@@ -398,6 +410,7 @@ function trBtn(code,title,disabled=false,primary=false){
 function trBar(){
   if(!$('#trBar')||!F.base)return;
   for(const id of TR.chosen){const t=F.base.byId.get(id);if(!t||fstep(t))TR.chosen.delete(id)}
+  if(typeof pipePaint==='function')pipePaint();
   if(typeof onePaint==='function')onePaint();
   const chosen=trEligible(),n=chosen.length,a=trVisible(),hidden=n-chosen.filter(t=>a.includes(t)).length;
   const desktop=typeof trPair==='function',off=TR.mode==='off';
@@ -409,7 +422,7 @@ function trBar(){
   (TR.busy?trBtn('stop',TR.halt?'等待本集完成':'暂停后续',TR.halt):(off?'':trBtn('run',label+(n?' · '+n+' 集':''),!n||TR.connecting,true)))+'</div>';
   if($('#trSource'))$('#trSource').disabled=TR.busy||TR.connecting;
   for(const box of document.querySelectorAll('[data-trid]')){
-    box.checked=TR.chosen.has(box.dataset.trid);box.disabled=TR.busy;
+    box.checked=TR.chosen.has(box.dataset.trid);box.disabled=TR.busy||(typeof pipeLocked==="function"&&pipeLocked())||(box.closest("#pipe")&&(!F.base.byId.has(box.dataset.trid)||!!fstep(F.base.byId.get(box.dataset.trid))));
   }
   for(const e of document.querySelectorAll('#trTools button,#trTools input,#trTools select'))e.disabled=TR.busy||TR.connecting;
   const details=$('#trOptions');
@@ -487,6 +500,7 @@ function trPreview(j){
 }
 window.addEventListener('beforeunload',e=>{if(TR.busy){e.preventDefault();e.returnValue=''}});
 function trAction(code){
+  if(typeof pipeLocked==="function"&&pipeLocked()&&!TR.busy)return;
   if(code.startsWith('view')){trPreview(TR.jobs[Number(code.slice(4))]);return}
   if(code==='stop'){TR.halt=true;trBar();return}
   if(TR.busy||TR.connecting)return;
@@ -509,6 +523,7 @@ document.addEventListener('change',e=>{
   const box=e.target,k=box.dataset?.trid;
   if(box.id==='trSource'&&!TR.busy&&Object.hasOwn(TR_VARIANTS,box.value)){TR.source=box.value;return}
   if(box.id==='trInject'){TR.fail=Number(box.value);trPaint();return}
+  if(k&&typeof pipeLocked==='function'&&pipeLocked()){trBar();return}
   if(!k||!F.base?.byId.has(k)||TR.busy)return;
   TR.notice='';
   if(!box.checked)TR.chosen.delete(k);
@@ -823,6 +838,90 @@ async function oneAction(op){
  }catch(e){o.err=e instanceof TypeError||e.name==='AbortError'?'未連上本機單集程式。請檢查程式與瀏覽器權限，未啟動其他任務。':e.message}
  finally{clearTimeout(timeout);o.lock=false;onePaint();if(o.state==='running'&&o.cap&&!o.err)o.timer=setTimeout(()=>oneAction('query'),2000)}
 }
+// No credentials or material URLs in the dashboard. Browser can name a locally approved item only.
+const PIPE={cap:'',offer:'',scope:'',mode:'normal',ready:false,requested:false,busy:false,r:null,err:'',timer:0,media:'',finished:[]};
+const PIPE_STEPS=['接收片段','核對原片','去舊水印','保留或補字幕','字幕檢查','智影加水印','成片核驗','模擬媒資庫','模擬 NAS'];
+const pipeLocked=()=>PIPE.r?.state==='running'||PIPE.r?.state==='paused'||PIPE.busy;
+function pipeBox(){return '<section id="pipe" class="trial" aria-label="一鍵全自動測試"><div id="pipeUi"></div><div id="pipePreview"></div></section>'}
+function pipePaint(){
+ const el=$('#pipeUi');if(!el||!F.base)return;
+ const p=PIPE, r=p.r, t=F.base.byId.get(p.offer), picked=TR.chosen.has(p.offer), n=TR.chosen.size,valid=t&&n===1&&picked&&!fstep(t), bad=n&&!valid&&p.ready;
+ const running=r?.state==='running',paused=r?.state==='paused',done=r?.state==='done', same=done&&r.mode===p.mode;
+ const action=(op,label,disable=false,big=false)=>'<button type="button" data-auto="'+op+'" class="'+(big?'fcta':'fx')+'" '+(disable||p.busy?'disabled':'')+'>'+label+'</button>';
+ let top='<div class="trBar"><strong>一鍵全自動</strong><span class="trCount">'+(p.ready?'本機已連線 · 測試模式':p.busy?'連線中':'本機未連線')+'</span><div class="trActions">';
+ if(!p.ready)top+=action('hello','重新連線');
+ else if(paused)top+=action('retry','已處理，從失敗步驟重試',TR.busy,true);
+ else if(running)top+='<b>執行中 · '+(r.step+1)+' / 9</b>';
+ else{
+  if(n&&!valid)top+=action('clear','清空勾選',TR.busy);
+  if(done)top+=action('movie','預覽已歸檔樣片');
+  top+=action('start',same?'已完成 · 不重複執行':p.finished.includes(p.mode)?'查看已完成結果':'一鍵跑完整流程',!valid||TR.busy||TR.connecting||same,true);
+ }
+ top+='</div></div>';
+ if(p.ready){
+   const title=t?trLabel(t):'已核准的辦公室樣片';
+   top+='<div class="pipePick"><label><input type="checkbox" aria-label="勾選辦公室樣片" data-trid="'+esc(p.offer)+'" '+(picked?'checked ':'')+(!t||fstep(t)||pipeLocked()?'disabled':'')+'> '+esc(title)+' · '+esc(p.scope)+'</label>'+
+    '<label>來源 <select id="pipeMode" '+(pipeLocked()?'disabled':'')+'><option value="normal" '+(p.mode==='normal'?'selected':'')+'>黃果原站片段</option><option value="bare" '+(p.mode==='bare'?'selected':'')+'>無字幕測試副本（本機）</option></select></label></div>';
+ }
+ top+='<div class="trDetail">只跑核准的辦公室片段，正常時自動走完，發生異常才停。歸檔至兩個本機測試目錄，不扣幣、不改正式片單。</div>';
+ if(bad&&!running)top+='<div class="trError">已勾選 '+n+' 項。包含未核准的集數，未執行。請只選辦公室樣片。</div>';
+ if(!t&&p.ready)top+='<div class="trError">目前待下載清單找不到已核准集數，請確認片單。</div>';
+ if(r){
+  top+='<div class="pipeMeta">'+(r.mode==='normal'?'原站片段':'無字幕副本')+' · '+(done?'已完成':paused?'已暫停':'自動處理中')+(r.job?' · 智影 #'+esc(r.job):'')+' · 歸檔 '+(r.copies||0)+'/2</div>';
+  top+='<div class="trSteps pipeSteps">'+PIPE_STEPS.map((label,i)=>{
+    const pass=r.completed.includes(i),here=i===r.step&&!pass,pct=pass?100:here?r.percent:0;
+    let msg=pass?'✓ 完成':here?(paused?'待處理':pct+'%'):'等待';
+    if(i===3&&pass)msg=r.decision==='keep'?'✓ 保留原字':'✓ 已補字幕';
+    if(i===0)label=r.mode==='normal'?'原站下載':'本機讀取';
+    return '<div class="'+(pass?'ok':here?(paused?'bad':'on'):'')+'"><i style="--at:'+pct+'%"></i>'+label+'<em>'+msg+'</em></div>';
+  }).join('')+'</div>';
+  top+='<div role="'+(paused?'alert':'status')+'" class="'+(paused?'trError':'trReceipt')+'">'+esc(r.note)+(paused?' 處理後要從這一步重試嗎？':'')+'</div>';
+ }
+ if(p.err)top+='<div role="alert" class="trError">'+esc(p.err)+'</div>';
+ el.innerHTML=top;
+ if(!p.requested&&typeof snapshot==='undefined'){p.requested=true;queueMicrotask(()=>pipeAction('hello'))}
+}
+function pipeClose(){
+ if(PIPE.media)URL.revokeObjectURL(PIPE.media);
+ PIPE.media='';$('#pipePreview')?.replaceChildren();
+}
+async function pipeAction(op){
+ const p=PIPE;
+ if(op==='clear'&&!pipeLocked()){TR.chosen.clear();trBar();return}
+ if(op==='close'){pipeClose();return}
+ if(p.busy||!['hello','start','status','retry','movie'].includes(op))return;
+ if(op==='start'&&(pipeLocked()||TR.busy||TR.connecting||TR.chosen.size!==1||!TR.chosen.has(p.offer)||trEligible().length!==1))return;
+ if(op==='retry'&&(p.r?.state!=='paused'||TR.busy))return;
+ if(op==='movie'&&p.r?.state!=='done')return;
+ const data=op==='start'?{ids:trEligible().map(t=>t.id),mode:p.mode}:['retry','movie'].includes(op)?{run:p.r.run}:{};
+ clearTimeout(p.timer);p.busy=true;p.err='';
+ if(op!=='status'){if(op!=='movie')pipeClose();pipePaint()}
+ const controller=new AbortController(),stop=setTimeout(()=>controller.abort(),15000);
+ try{
+   const res=await fetch('http://127.0.0.1:18767/auto/'+op,{method:'POST',headers:{'Content-Type':'application/json','X-Local-Auto':op==='hello'?'office-pilot':p.cap},body:JSON.stringify(data),signal:controller.signal,credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer'});
+   if(!res.ok){if(res.status===403)throw Error('連線已過期，請重新連線核對進度。');throw Error((await res.json()).message||'本機程式暫時沒有回應。')}
+   if(op==='movie'){
+    const b=await res.blob(),box=$('#pipePreview');
+    if(!box||b.type!=='video/mp4'||!b.size)throw Error('預覽檔無效');
+    pipeClose();p.media=URL.createObjectURL(b);
+    box.innerHTML='<video controls playsinline preload="metadata" aria-label="辦公室歸檔樣片"></video><button class="fx" data-auto="close">關閉預覽</button>';
+    box.querySelector('video').src=p.media;return;
+   }
+   const a=await res.json(),r=a.run;
+   if(a.version!==1||!/^huangguo:\d+:\d+$/.test(a.offer)||(op!=='hello'&&p.offer!==a.offer)||r&&(r.episode!==a.offer||!Number.isInteger(r.step)||r.step<0||r.step>8||!Number.isInteger(r.percent)||r.percent<0||r.percent>100||!Array.isArray(r.completed)||r.state==='done'&&(r.completed.length!==9||r.copies!==2||!r.hash)))throw Error('本機回執不完整，請重新連線。');
+   if(op==='hello'){p.cap=a.cap;p.offer=a.offer;p.scope=a.scope;if(r)p.mode=r.mode}
+   p.ready=true;p.r=r;p.finished=a.finished;
+ }catch(e){
+   p.err=e instanceof TypeError||e.name==='AbortError'?'找不到本機服務。請開啟「啟動一鍵流程.command」和智影再重新連線；不會自動重送。':e.message;
+   if(op!=='movie')p.ready=false;
+ }finally{
+   clearTimeout(stop);p.busy=false;pipePaint();
+   if(p.ready&&p.r?.state==='running')p.timer=setTimeout(()=>pipeAction('status'),1700);
+ }
+}
+document.addEventListener('change',e=>{
+ if(e.target.id==='pipeMode'&&!pipeLocked()){PIPE.mode=e.target.value;pipeClose();pipePaint()}
+});
 function scanState(last,now){
   const value=String(last?.['時間']||'');
   const time=/^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(value)?Date.parse(value.replace(' ','T')+':00+08:00'):NaN;
@@ -935,12 +1034,12 @@ function flowHero(){
     return '<h1>制作流程</h1><p class="lead">'+(bad.length?bad.map(p=>PF[p]).join('、')+' 暂时没有有效数据。 <button class="fx" data-fretry="1">重试</button>':'正在核对两站的片单、热度和更新集数…')+'</p>';
   }
   const a=fscope(), counts=FSTEPS.map((_,i)=>a.filter(t=>fstep(t)===i).length), n=a.filter(t=>!fstep(t)&&!ftier(t.r)).length;
-  const state=F.demo.size?'模拟中 · '+F.demo.size+' 项':'假片测试';
+  const state=F.demo.size?'模拟中 · '+F.demo.size+' 项':'本機測試';
   return '<div class="fbar"><h1>制作流程</h1><span class="fmode">'+state+'</span>'+plat(S.pf)+'</div>'+
    '<p class="fsub">'+esc(raw.today)+'　'+(n?'今日还缺 <b>'+n+' 集</b>':nowDay()===raw.today?'今日无待下载集数':'今日片单尚未发布')+'。在「待下载」勾选集数即可测试。不改正式进度。'+(raw.tg?.stale?' <b>片单同步已过期。</b>':'')+'</p>'+
    healthPanel(S.pf==='all'?Object.keys(PF):[S.pf])+
    '<div class="fsteps" aria-label="制作环节">'+FSTEPS.map((s,i)=>'<button data-step="'+i+'" aria-pressed="'+(F.step===i)+'"><span>'+s+'</span><strong>'+counts[i]+'</strong> '+(i?'项':'集')+'</button>').join('')+'</div>'+
-   '<div class="fbar ffoot"><span>表中进度与假片测试分开记录。测试进度见下方。</span>'+
+   '<div class="fbar ffoot"><span>測試與正式片單分開。執行進度見下方。</span>'+
    '<button class="fx" data-read="1">读入本机核验单'+(F.verified.size?' · '+F.verified.size:'')+'</button><input hidden type="file" id="fload" accept=".json,application/json">'+
    (F.demo.size||F.verified.size?'<button class="fx" data-resetflow="1">恢复表中进度</button>':'')+'</div>'+
    (F.notice?'<p class="fmsg" role="status">'+esc(F.notice)+'</p>':'');
@@ -982,6 +1081,7 @@ function flowAction(d){
   }
   if(d.view==='flow'){F.step=0;F.level='all';F.showBatch=false;return false}
   if(S.view!=='flow')return false;
+  if(d.auto&&typeof pipeAction==='function'){pipeAction(d.auto);return true}
   if(d.one&&typeof oneAction==='function'){oneAction(d.one);return true}
   if(d.tr){trAction(d.tr);return true}
   if(d.planfile){planFile();return true}
